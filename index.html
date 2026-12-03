@@ -1280,7 +1280,7 @@ function T(s) { return (P.lang === 'tp' && TP[s]) || s; }
 
 /* ---------- state ---------- */
 var S = { user: null, profile: null, posts: [], react: {}, ccount: {}, listings: [], saved: {}, jobs: [], applied: {}, stories: [], notices: [], services: [], businesses: [], products: [],
-  circles: [], ccounts: {}, mycircles: {}, talents: [], votes: {}, reports: [], msgs: [], cmsgs: {}, businessInbox: [], myBusinessEnquiries: [], following: {}, loaded: false };
+  circles: [], ccounts: {}, mycircles: {}, talents: [], votes: {}, reports: [], msgs: [], cmsgs: {}, businessInbox: [], myBusinessEnquiries: [], businessDeptRecords: [], following: {}, loaded: false };
 var ui = { mq: '', mcat: 'All', jq: '', jcat: 'All', jtab: 'find', bq: '', feed: 'png', auth: { tab: 'phone', step: 'enter', phone: '', mode: 'in' } };
 var stack = [{ n: 'home', p: {} }];
 var tmpFile = null, histOK = false, afterClose = false, pollT = null, booted = false;
@@ -1323,7 +1323,7 @@ async function loadFeed() {
   var c = await q(db.from('post_comments').select('post_id').in('post_id', ids));
   (c.data || []).forEach(function (x) { S.ccount[x.post_id] = (S.ccount[x.post_id] || 0) + 1; });
 }
-async function loadBusinesses() {
+async function loadBusinessDeptRecords() {\n  var r = await q(db.from('business_department_records').select('*').order('created_at', { ascending: false }).limit(200));\n  if (r.data) S.businessDeptRecords = r.data;\n}\nasync function loadBusinesses() {
   var r = await q(db.from('businesses').select('id,name,trading_name,category,province,district,llg,town,village,phone,whatsapp,website,description,products,services,delivery,status,is_verified,owner,created_at').order('created_at', { ascending: false }).limit(300));
   if (r.data) S.businesses = r.data;
   var p = await q(db.from('products').select('id,business_id,name,description,price_kina,unit,photo_url,in_stock,created_at').order('created_at', { ascending: false }).limit(500));
@@ -1367,7 +1367,7 @@ async function loadTalents() {
 async function loadReports() { S.reports = []; if (!S.user) return; var r = await q(db.from('reports').select('*').order('created_at', { ascending: false }).limit(100)); if (r.data) S.reports = r.data; }
 async function loadMsgs() { if (!S.user) { S.msgs = []; return; } var r = await q(db.from('messages').select('*').order('created_at', { ascending: true }).limit(500)); if (r.data) S.msgs = r.data; }
 async function loadAll() {
-  await Promise.all([loadFeed(), loadListings(), loadJobs(), loadStories(), loadNotices(), loadServices(), loadCircles(), loadTalents(), loadReports(), loadMsgs()]);
+  await Promise.all([loadFeed(), loadListings(), loadJobs(), loadStories(), loadNotices(), loadServices(), loadCircles(), loadTalents(), loadReports(), loadMsgs(), loadBusinessDeptRecords()]);
   S.loaded = true;
 }
 
@@ -1947,6 +1947,23 @@ function postMediaField(kind) {
 function opts(arr, sel) { return arr.map(function (c) { return '<option' + (c === sel ? ' selected' : '') + '>' + esc(c) + '</option>'; }).join(''); }
 function menuSheet(items) { sheet('', items.map(function (i) { return '<button class="mi2' + (i[3] ? ' danger' : '') + '" data-a="' + i[0] + '" data-id="' + esc(i[1] || '') + '">' + i[2] + '</button>'; }).join('')); }
 
+function deptLabel(key) { return ({business_connect:'Business Connect',market:'Market & Trading',management:'Business Management',tenders:'Tenders & Contracts',funding:'Funding & Investment',logistics:'Delivery & Logistics',sme:'SME Development'})[key] || 'Business Department'; }
+function deptRecordsHtml(key) {
+  var rows = S.businessDeptRecords.filter(function(r){return r.department===key;});
+  if (!rows.length) return '<div class="empty">No approved listings yet. Be the first to add an opportunity or service.</div>';
+  return rows.map(function(r){
+    var loc=[r.town,r.district,r.province].filter(Boolean).join(', ');
+    return '<article class="item" style="display:block;margin:10px 0;padding:14px"><b>'+esc(r.title)+'</b><p class="desc">'+esc(r.description)+'</p><small>'+esc(r.organisation||r.contact_name||'PNG opportunity')+(loc?' • '+esc(loc):'')+'</small>'+(r.amount_kina!==null&&r.amount_kina!==undefined?'<p><b>K'+Number(r.amount_kina).toLocaleString()+'</b></p>':'')+(r.deadline?'<p>Deadline: '+esc(r.deadline)+'</p>':'')+(r.external_url?'<p><a href="'+esc(r.external_url)+'" target="_blank" rel="noopener">Open official details ↗</a></p>':'')+(r.contact_phone?'<p>Contact: '+esc(r.contact_phone)+'</p>':'')+(r.status==='pending'?'<span class="pill">Awaiting review</span>':'')+'</article>';
+  }).join('');
+}
+function businessDeptModal(key) {
+  if (key==='business_connect') { sheet('Business Connect','<p>Browse the national business directory below, register your business or add products.</p><button class="btn" data-a="close">Back to Business Departments</button>'); return; }
+  if (key==='market') { sheet('Market & Trading','<p>Browse current business products and trading listings in the sections below.</p><button class="btn" data-a="close">Back to departments</button>'); return; }
+  if (key==='management') { if(!S.user){A.signin();return;} sheet('Business Management','<p>Manage your business profile, products and customer enquiries using the existing tools.</p><div class="row2"><button class="btn" data-a="regBiz">Register a Business</button><button class="btn alt" data-a="addProduct">Add a Product</button></div>'); return; }
+  var title=deptLabel(key);
+  var form='<form data-form="businessDeptRecord"><input type="hidden" name="department" value="'+esc(key)+'"><div class="field"><label class="l">Title</label><input name="title" required maxlength="180" placeholder="Opportunity or service title"></div><div class="field"><label class="l">Description</label><textarea name="description" required maxlength="5000" rows="4" placeholder="Provide clear details"></textarea></div><div class="field"><label class="l">Organisation / business</label><input name="organisation" maxlength="180"></div><div class="field"><label class="l">Province</label><input name="province" maxlength="100" placeholder="e.g. Oro"></div><div class="field"><label class="l">District / Town</label><input name="district" maxlength="100" placeholder="District"><input name="town" maxlength="100" placeholder="Town"></div><div class="field"><label class="l">Contact phone or email</label><input name="contact_phone" maxlength="120"></div><div class="field"><label class="l">Official website / details link</label><input name="external_url" type="url" maxlength="500" placeholder="https://..."></div><div class="field"><label class="l">Funding amount in Kina (optional)</label><input name="amount_kina" type="number" min="0" step="0.01"></div><div class="field"><label class="l">Closing date (optional)</label><input name="deadline" type="date"></div><p class="note">Listings are submitted for review before public display. Do not post confidential information.</p><button class="btn">Submit for review</button></form>';
+  sheet(title,'<div class="pad"><p>Live listings are loaded from the WANTOK PNG Supabase database.</p>'+deptRecordsHtml(key)+'<div class="divider"></div><h3>Submit a listing</h3>'+(!S.user?'<p>Sign in to submit a listing.</p><button class="btn" data-a="signin">Sign in</button>':form)+'</div>');
+}
 /* ---------- shared view helpers ---------- */
 function sub(title, right) { return '<div class="sh"><button class="ib" data-a="back" aria-label="Back">' + IC.back + '</button><h2>' + esc(title) + '</h2>' + (right || '') + '</div>'; }
 function notFound() { return sub('Not found') + '<div class="empty">This item is no longer available.</div>'; }
@@ -2066,13 +2083,13 @@ SCREENS.business = function () {
     + '<section class="business-dept-intro"><h2>WANTOK PNG Business Department</h2><p>One national business space to connect PNG enterprises, customers, markets and opportunities across all 22 provinces. Use your existing WANTOK PNG account and business tools.</p></section>'
     + '<div class="sec"><h2>🏢 Business Departments & Services</h2></div>'
     + '<div class="business-dept-grid">'
-    + '<article class="business-dept-card"><div class="dept-icon">🤝</div><h3>Business Connect</h3><p>Business profiles, customer enquiries, networking and business discovery.</p><span class="dept-tag">Business directory</span></article>'
-    + '<article class="business-dept-card"><div class="dept-icon">🛒</div><h3>Market & Trading</h3><p>Promote products and services, discover local sellers and browse prices in Kina.</p><span class="dept-tag">Products & trading</span></article>'
-    + '<article class="business-dept-card"><div class="dept-icon">📊</div><h3>Business Management</h3><p>Business owners can build their presence and manage product listings and customer enquiries.</p><span class="dept-tag">Owner tools</span></article>'
-    + '<article class="business-dept-card"><div class="dept-icon">📑</div><h3>Tenders & Contracts</h3><p>A dedicated space planned for procurement notices, tender information and contractor opportunities.</p><span class="dept-tag">Opportunity information</span></article>'
-    + '<article class="business-dept-card"><div class="dept-icon">💡</div><h3>Funding & Investment</h3><p>Connect PNG enterprises with information about grants, investment and business finance opportunities.</p><span class="dept-tag">Funding information</span></article>'
-    + '<article class="business-dept-card"><div class="dept-icon">🚚</div><h3>Delivery & Logistics</h3><p>Discover transport, delivery and logistics businesses that help move goods around PNG.</p><span class="dept-tag">Service discovery</span></article>'
-    + '<article class="business-dept-card"><div class="dept-icon">🌱</div><h3>SME Development</h3><p>Support small businesses through practical business knowledge, training information and growth resources.</p><span class="dept-tag">SME support</span></article>'
+    + '<button type="button" class="business-dept-card" data-a="businessDeptOpen" data-v="business_connect"><div class="dept-icon">🤝</div><h3>Business Connect</h3><p>Business profiles, customer enquiries, networking and business discovery.</p><span class="dept-tag">Open directory ›</span></button>'
+    + '<button type="button" class="business-dept-card" data-a="businessDeptOpen" data-v="market"><div class="dept-icon">🛒</div><h3>Market & Trading</h3><p>Promote products and services, discover local sellers and browse prices in Kina.</p><span class="dept-tag">Open marketplace ›</span></button>'
+    + '<button type="button" class="business-dept-card" data-a="businessDeptOpen" data-v="management"><div class="dept-icon">📊</div><h3>Business Management</h3><p>Business owners can build their presence and manage product listings and customer enquiries.</p><span class="dept-tag">Open owner tools ›</span></button>'
+    + '<button type="button" class="business-dept-card" data-a="businessDeptOpen" data-v="tenders"><div class="dept-icon">📑</div><h3>Tenders & Contracts</h3><p>Procurement notices, tender information and contractor opportunities.</p><span class="dept-tag">View opportunities ›</span></button>'
+    + '<button type="button" class="business-dept-card" data-a="businessDeptOpen" data-v="funding"><div class="dept-icon">💡</div><h3>Funding & Investment</h3><p>Grants, investment and business finance opportunities.</p><span class="dept-tag">View funding ›</span></button>'
+    + '<button type="button" class="business-dept-card" data-a="businessDeptOpen" data-v="logistics"><div class="dept-icon">🚚</div><h3>Delivery & Logistics</h3><p>Discover transport, delivery and logistics businesses around PNG.</p><span class="dept-tag">Find services ›</span></button>'
+    + '<button type="button" class="business-dept-card" data-a="businessDeptOpen" data-v="sme"><div class="dept-icon">🌱</div><h3>SME Development</h3><p>Business knowledge, training information and growth resources.</p><span class="dept-tag">Explore SME support ›</span></button>'
     + '</div>'
     + '<div class="pad"><div class="gnote">Connect with local businesses, discover PNG products and grow your customer network. Business listings are reviewed before public display.</div><div class="sbox">'+IC.search+'<input data-live="business" placeholder="Search business, product, town or province" value="'+esc(ui.bq)+'"></div><div class="row2"><button class="btn" data-a="regBiz">Register a Business</button><button class="btn alt" data-a="addProduct">Add a Product</button></div></div>'
     + '<div class="sec"><h2>🏪 PNG Business Directory</h2></div><div id="business-list">'+businessItems()+'</div>'
@@ -2893,7 +2910,7 @@ joinCircle: async function (el) {
 },
 circleChat: function (el) { go('cchat', { id: el.dataset.id }); },
 editProfile: function () { profileModal(false); },
-regBiz: function () { bizModal(); },
+businessDeptOpen: function(el){ businessDeptModal(el.dataset.v); },\n  regBiz: function () { bizModal(); },
   addProduct: function (el) { productModal(el && el.dataset ? el.dataset.id : null); },
   businessEnquiry: function (el) { businessEnquiryModal(el.dataset.id, el.dataset.product || null); },
   updateBizEnquiry: async function (el) { var field=el.dataset.kind==='delivery'?'delivery_status':'status', payload={}; payload[field]=el.dataset.v; var r=await q(db.from('business_enquiries').update(payload).eq('id',el.dataset.id).select().single()); if(r.error){toast('Could not update order: '+r.error.message);return;} await loadBusinessEnquiries(); render(true); toast(field==='status'?'Order progress updated.':'Delivery progress updated.'); },
@@ -2988,6 +3005,16 @@ revenueEnquiry: async function (f) {
   closeModal(); toast('Enquiry sent. WANTOK PNG will contact you.');
 },
 gsearch: function (f) { var s = val(f, 'q'); if (!s) { toast('Type something to search'); return; } go('search', { q: s }); },
+businessDeptRecord: async function(f) {
+  if(!S.user){toast('Sign in to submit a listing.');return;}
+  var key=val(f,'department');
+  var allowed=['tenders','funding','logistics','sme'];
+  if(allowed.indexOf(key)<0){toast('This department cannot accept this listing type.');return;}
+  var row={department:key,title:val(f,'title'),description:val(f,'description'),organisation:val(f,'organisation')||null,province:val(f,'province')||null,district:val(f,'district')||null,town:val(f,'town')||null,contact_phone:val(f,'contact_phone')||null,external_url:val(f,'external_url')||null,amount_kina:val(f,'amount_kina')?Number(val(f,'amount_kina')):null,deadline:val(f,'deadline')||null};
+  var r=await q(db.from('business_department_records').insert(row).select().single());
+  if(r.error){toast('Could not submit listing: '+r.error.message);return;}
+  await loadBusinessDeptRecords(); closeModal(); toast('Submitted successfully. It will appear publicly after administrator review.');
+},
 otpSend: async function (f) {
   var ph = normPhone(val(f, 'phone')); if (ph.length < 9) { authMsg('Enter a valid phone number.', true); return; }
   var r = await q(db.auth.signInWithOtp({ phone: ph }));
