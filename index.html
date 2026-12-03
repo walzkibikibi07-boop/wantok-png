@@ -196,6 +196,19 @@ input,select,textarea{font-family:inherit;font-size:16px}
   background-size: cover;
   background-position: center;
   }
+
+/* WANTOK PNG BUSINESS DEPARTMENT */
+.business-dept-intro{margin:12px;padding:15px;border-radius:16px;background:linear-gradient(120deg,#0d1b2e,#173d5b);color:#fff;border-bottom:3px solid #f5b800}
+.business-dept-intro h2{font-size:19px;color:#f5c542;margin-bottom:5px}
+.business-dept-intro p{font-size:13px;line-height:1.5;color:#f2f6fb}
+.business-dept-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;padding:0 12px 12px}
+.business-dept-card{background:#fff;border:1px solid #e4eaf1;border-radius:14px;padding:12px;min-width:0;box-shadow:0 3px 12px rgba(17,35,59,.05)}
+.business-dept-card .dept-icon{font-size:25px;margin-bottom:6px}
+.business-dept-card h3{font-size:14px;line-height:1.25;color:#10243b;margin-bottom:5px}
+.business-dept-card p{font-size:11.5px;line-height:1.4;color:#586575}
+.business-dept-card .dept-tag{display:inline-block;margin-top:8px;padding:3px 7px;border-radius:9px;background:#fff4d6;color:#725300;font-size:10px;font-weight:800}
+@media(max-width:360px){.business-dept-grid{gap:7px;padding-left:9px;padding-right:9px}.business-dept-card{padding:9px}.business-dept-card h3{font-size:13px}}
+
 /* sections */
 .sec{display:flex;align-items:center;justify-content:space-between;padding:18px 16px 10px}
 .sec h2{font-size:19px;font-weight:800;display:flex;align-items:center;gap:8px}
@@ -2050,6 +2063,17 @@ function productItems() {
 }
 SCREENS.business = function () {
   return sub('Business Connect', '<button class="btn sm" data-a="regBiz">+ Register</button>')
+    + '<section class="business-dept-intro"><h2>WANTOK PNG Business Department</h2><p>One national business space to connect PNG enterprises, customers, markets and opportunities across all 22 provinces. Use your existing WANTOK PNG account and business tools.</p></section>'
+    + '<div class="sec"><h2>🏢 Business Departments & Services</h2></div>'
+    + '<div class="business-dept-grid">'
+    + '<article class="business-dept-card"><div class="dept-icon">🤝</div><h3>Business Connect</h3><p>Business profiles, customer enquiries, networking and business discovery.</p><span class="dept-tag">Business directory</span></article>'
+    + '<article class="business-dept-card"><div class="dept-icon">🛒</div><h3>Market & Trading</h3><p>Promote products and services, discover local sellers and browse prices in Kina.</p><span class="dept-tag">Products & trading</span></article>'
+    + '<article class="business-dept-card"><div class="dept-icon">📊</div><h3>Business Management</h3><p>Business owners can build their presence and manage product listings and customer enquiries.</p><span class="dept-tag">Owner tools</span></article>'
+    + '<article class="business-dept-card"><div class="dept-icon">📑</div><h3>Tenders & Contracts</h3><p>A dedicated space planned for procurement notices, tender information and contractor opportunities.</p><span class="dept-tag">Opportunity information</span></article>'
+    + '<article class="business-dept-card"><div class="dept-icon">💡</div><h3>Funding & Investment</h3><p>Connect PNG enterprises with information about grants, investment and business finance opportunities.</p><span class="dept-tag">Funding information</span></article>'
+    + '<article class="business-dept-card"><div class="dept-icon">🚚</div><h3>Delivery & Logistics</h3><p>Discover transport, delivery and logistics businesses that help move goods around PNG.</p><span class="dept-tag">Service discovery</span></article>'
+    + '<article class="business-dept-card"><div class="dept-icon">🌱</div><h3>SME Development</h3><p>Support small businesses through practical business knowledge, training information and growth resources.</p><span class="dept-tag">SME support</span></article>'
+    + '</div>'
     + '<div class="pad"><div class="gnote">Connect with local businesses, discover PNG products and grow your customer network. Business listings are reviewed before public display.</div><div class="sbox">'+IC.search+'<input data-live="business" placeholder="Search business, product, town or province" value="'+esc(ui.bq)+'"></div><div class="row2"><button class="btn" data-a="regBiz">Register a Business</button><button class="btn alt" data-a="addProduct">Add a Product</button></div></div>'
     + '<div class="sec"><h2>🏪 PNG Business Directory</h2></div><div id="business-list">'+businessItems()+'</div>'
     + '<div class="sec"><h2>🛍️ Products & Prices in Kina</h2></div><div class="pad" id="product-list">'+productItems()+'</div>'
