@@ -1323,7 +1323,10 @@ async function loadFeed() {
   var c = await q(db.from('post_comments').select('post_id').in('post_id', ids));
   (c.data || []).forEach(function (x) { S.ccount[x.post_id] = (S.ccount[x.post_id] || 0) + 1; });
 }
-async function loadBusinessDeptRecords() {\n  var r = await q(db.from('business_department_records').select('*').order('created_at', { ascending: false }).limit(200));\n  if (r.data) S.businessDeptRecords = r.data;\n}\nasync function loadBusinesses() {
+async function loadBusinessDeptRecords() {
+  var r = await q(db.from('business_department_records').select('*').order('created_at', { ascending: false }).limit(200));
+  if (r.data) S.businessDeptRecords = r.data;
+}\nasync function loadBusinesses() {
   var r = await q(db.from('businesses').select('id,name,trading_name,category,province,district,llg,town,village,phone,whatsapp,website,description,products,services,delivery,status,is_verified,owner,created_at').order('created_at', { ascending: false }).limit(300));
   if (r.data) S.businesses = r.data;
   var p = await q(db.from('products').select('id,business_id,name,description,price_kina,unit,photo_url,in_stock,created_at').order('created_at', { ascending: false }).limit(500));
@@ -2910,7 +2913,8 @@ joinCircle: async function (el) {
 },
 circleChat: function (el) { go('cchat', { id: el.dataset.id }); },
 editProfile: function () { profileModal(false); },
-businessDeptOpen: function(el){ businessDeptModal(el.dataset.v); },\n  regBiz: function () { bizModal(); },
+businessDeptOpen: function(el){ businessDeptModal(el.dataset.v); },
+  regBiz: function () { bizModal(); },
   addProduct: function (el) { productModal(el && el.dataset ? el.dataset.id : null); },
   businessEnquiry: function (el) { businessEnquiryModal(el.dataset.id, el.dataset.product || null); },
   updateBizEnquiry: async function (el) { var field=el.dataset.kind==='delivery'?'delivery_status':'status', payload={}; payload[field]=el.dataset.v; var r=await q(db.from('business_enquiries').update(payload).eq('id',el.dataset.id).select().single()); if(r.error){toast('Could not update order: '+r.error.message);return;} await loadBusinessEnquiries(); render(true); toast(field==='status'?'Order progress updated.':'Delivery progress updated.'); },
