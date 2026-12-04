@@ -264,6 +264,14 @@ input,select,textarea{font-family:inherit;font-size:16px}
 .post-h .more{margin-left:auto;color:#555;padding:6px}
 .post p{padding:0 14px 10px;font-size:15px;line-height:1.4;white-space:pre-wrap;word-wrap:break-word}
 .post .media{display:block;width:100%;height:200px;object-fit:cover}
+.post{cursor:pointer}
+.post-full-head{display:flex;align-items:center;gap:10px;padding:4px 0 14px}
+.post-full-author{min-width:0;flex:1}.post-full-author b{display:block;font-size:15px}.post-full-author small{display:block;color:#777;font-size:12px;margin-top:3px}
+.post-full-text{font-size:16px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;padding:4px 0 16px}
+.post-full-media{display:block;width:calc(100% + 32px);max-width:none;height:auto;max-height:65vh;object-fit:contain;background:#101820;margin:0 -16px}
+.post-full-stats{display:flex;justify-content:space-between;padding:13px 4px 6px;font-size:13px;color:#666}
+.post-full-acts{margin:6px 0 0}.post-full-hint{text-align:center;color:#89919b;font-size:11px;padding:10px 0 0}
+
 .mg{background:linear-gradient(180deg,#9cd0ee,#4a9a5a 55%,#2d5a2d)}.mf{background:linear-gradient(135deg,#6b3a14,#d08a2a 50%,#3d6b2a)}
 .post-stats{display:flex;justify-content:space-between;padding:10px 14px 4px;font-size:13px;color:#666}
 .post-acts{display:flex;justify-content:space-around;padding:4px 6px 8px;border-top:1px solid #edf0f4;margin:6px 8px 0}
@@ -1995,6 +2003,23 @@ function postHtml(p) {
     + '<div class="post-stats"><span>' + r.n + ' reactions</span><span>' + cc + ' comments</span></div>'
     + '<div class="post-acts"><button class="' + (r.mine ? 'liked' : '') + '" data-a="like" data-id="' + p.id + '" style="background:transparent!important;background-color:transparent!important;background-image:none!important;box-shadow:none!important;border:0!important;border-radius:0!important;outline:0!important;min-width:0!important;width:auto!important;height:auto!important;padding:7px 12px!important;color:inherit!important;appearance:none;-webkit-appearance:none" aria-label="Press and hold for reactions">' + '<span class="post-reaction-emoji" aria-hidden="true">' + myEmoji + '</span>' + '</button><button data-a="comment" data-id="' + p.id + '">' + IC.chat + T('Comment') + '</button><button data-a="linkPost" data-id="' + p.id + '">🔗 Link</button></div></div>';
 }
+function postFullView(id) {
+  var p = by(S.posts, id); if (!p) return;
+  var r = S.react[p.id] || { n: 0, mine: false, reaction: null, counts: {} }, cc = S.ccount[p.id] || 0;
+  var official = /^gov connect/i.test(p.author_name || '');
+  var media = p.media_url && !P.saver ? (p.media_type === 'video'
+    ? '<video class="post-full-media" src="' + esc(p.media_url) + '" controls playsinline preload="metadata"></video>'
+    : '<img class="post-full-media" src="' + esc(p.media_url) + '" alt="' + esc(p.title || 'Post photo') + '">') : '';
+  var own = S.user && p.author === S.user.id;
+  var html = '<div class="post-full-head">' + av(p.author_name, null, 46) + '<div class="post-full-author"><b>' + esc(p.author_name || 'Member') + (official ? '<span class="vt">✓</span>' : '') + '</b><small>' + esc(p.district || p.province || 'Papua New Guinea') + ' • ' + ago(p.created_at) + '</small></div>' +
+    (p.author ? '<button class="post-follow" data-a="toggleFollow" data-id="' + esc(p.author) + '" ' + (own ? 'disabled' : '') + '>' + (own ? 'Your post' : (S.following[p.author] ? 'Following' : '+ Follow')) + '</button>' : '') +
+    '<button class="more" data-a="postMenu" data-id="' + p.id + '" aria-label="Post options">' + IC.dots + '</button></div>' +
+    (p.body || p.title ? '<div class="post-full-text">' + esc(p.body || p.title) + '</div>' : '') + media +
+    '<div class="post-full-stats"><span>' + r.n + ' reactions</span><span>' + cc + ' comments</span></div>' +
+    '<div class="post-acts post-full-acts"><button class="' + (r.mine ? 'liked' : '') + '" data-a="like" data-id="' + p.id + '"><span class="post-reaction-emoji">' + (r.reaction ? ({like:'👍',love:'❤️',haha:'😂',wow:'😮',sad:'😢',support:'🙏',frustrated:'😤',angry:'😡'}[r.reaction] || '😊') : '😊') + '</span> React</button><button data-a="comment" data-id="' + p.id + '">' + IC.chat + ' Comment</button><button data-a="linkPost" data-id="' + p.id + '">🔗 Link</button></div>' +
+    '<p class="post-full-hint">Viewing the full post</p>';
+  sheet('Post', html, 'style="max-height:95vh;padding-bottom:30px"');
+}
 function feedPosts() {
   var pr = S.profile || {}, t = ui.feed;
   return S.posts.filter(function (p) {
@@ -3015,6 +3040,8 @@ document.addEventListener('pointerup',function(){clearTimeout(reactionHoldTimer)
 document.addEventListener('pointercancel',function(){clearTimeout(reactionHoldTimer);});
 document.addEventListener('click', function (e) {
  if(reactionHoldOpened&&e.target.closest&&e.target.closest('[data-a="like"]')){e.preventDefault();reactionHoldOpened=false;reactionHoldButton=null;return;}
+  var card = e.target.closest && e.target.closest('.post[data-post]');
+  if (card && !e.target.closest('button,a,input,textarea,select,video,[contenteditable="true"]')) { postFullView(card.getAttribute('data-post')); return; }
   var el = e.target.closest && e.target.closest('[data-a]'); if (!el) return;
   var f = A[el.dataset.a]; if (f) { e.preventDefault(); Promise.resolve(f(el, e)).catch(function (err) { toast((err && err.message) || 'Something went wrong'); }); }
 });
