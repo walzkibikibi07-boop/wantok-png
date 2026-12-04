@@ -2040,7 +2040,7 @@ SCREENS.home = function () {
   + '<button class="tile t-wantok" data-a="go" data-v="circles"><span class="ic">' + IC.people + '</span><h3>WANTOK</h3><p>' + T('Connect • Support • Build') + '</p><span class="arrow">' + IC.arrow + '</span></button>'
   + '<button class="tile t-talent" data-a="go" data-v="talent"><span class="ic">' + IC.star + '</span><h3>TALENT</h3><p>' + T('Show Your Skills') + '</p><span class="arrow">' + IC.arrow + '</span></button>'
   + '<button class="tile t-gov" data-a="tab" data-v="gov"><span class="ic">' + IC.gov + '</span><h3>GOVERNMENT CONNECT</h3><p>' + T('Services • Notices • Direct to Leaders') + '</p><span class="arrow">' + IC.arrow + '</span></button></div>'
-  + liveBanner() + '<div class="composer"><div class="comp-top">' + av(myName(), S.user ? colorOf(myName()) : '#9aa5b4', 42) + '<button class="say" data-a="newPost">' + T("What's happening in your village?") + '</button></div><div class="comp-acts"><button data-a="newPost">📷 ' + T('Photo') + '</button><button data-a="newVideo">🎥 ' + T('Video') + '</button><button data-a="goLive">🔴 ' + T('Go Live') + '</button></div></div>'
+  + liveBanner() + '<div class="composer"><div class="comp-top">' + av(myName(), S.user ? colorOf(myName()) : '#9aa5b4', 42) + '<button class="say" data-a="newPost">' + T("What's happening in your village?") + '</button></div><div class="comp-acts"><button data-a="newPhoto">📷 ' + T('Photo') + '</button><button data-a="newVideo">🎥 ' + T('Video') + '</button><button data-a="goLive">🔴 ' + T('Go Live') + '</button></div></div>'
   + '<div class="sec"><h2>🤝 ' + T('Your Wantok Circles') + '</h2><a data-a="go" data-v="circles">' + T('See All') + ' ›</a></div>'
   + '<div class="hscroll">' + (S.circles.length ? S.circles.map(function (c) { return '<button class="circle" data-a="go" data-v="circles"><div class="cav" style="background:' + esc(c.color || '#d9ecff') + '">' + esc(c.emoji || '🤝') + '</div><b>' + esc(c.name) + '</b><small>' + (S.ccounts[c.id] || 0) + ' members</small></button>'; }).join('') : '<div class="empty" style="padding:10px">No circles yet.</div>') + '</div>'
   + ((trending.length || (S.lives || []).length) ? '<div class="sec"><h2><span style="color:#e8431c">🔥</span> ' + T('Trending in PNG') + '</h2></div><div class="hscroll">' + liveTrendCards() + trending.map(function (p, i) {
@@ -2404,14 +2404,14 @@ function profileModal(first) {
 function newPostModal(kind) {
   if (needLogin('Sign in to post')) return;
   var place = [loc().district, loc().province].filter(Boolean).join(', ') || 'Papua New Guinea';
-  var mediaLabel = kind === 'video' ? 'Choose a video' : 'Add photo or video';
-  var mediaAccept = kind === 'video' ? 'video/*' : 'image/jpeg,image/png,image/webp,video/*';
+  var mediaLabel = kind === 'video' ? 'Choose a video' : (kind === 'photo' ? 'Choose a photo' : 'Photo / video');
+  var mediaAccept = kind === 'video' ? 'video/*' : (kind === 'photo' ? 'image/jpeg,image/png,image/webp,image/heic,image/heif,image/avif' : 'image/jpeg,image/png,image/webp,video/*');
   var body = '<form data-form="post" class="flash-post-form">'
     + '<div style="display:flex;align-items:center;gap:11px;padding:13px 14px;background:linear-gradient(120deg,#0d1b2e,#173c62);border-radius:16px;color:#fff;margin-bottom:14px">'
     + av(myName(), '#dce8f5', 46) + '<div style="min-width:0;flex:1"><b style="display:block;font-size:15px">' + esc(myName()) + '</b><small style="color:#dce8f5">Create a post for your wantoks</small></div><span style="color:#f5b800;font-size:11px;font-weight:900;letter-spacing:1px">FLASH</span></div>'
     + '<div class="field"><textarea name="text" rows="5" placeholder="' + esc(T("What would you like to share with Papua New Guinea?")) + '" maxlength="2000" style="min-height:118px;font-size:17px;border:0;background:#f5f8fc;border-radius:16px;padding:15px;resize:vertical"></textarea><small class="note">Share an update, story, announcement or question. Hashtags can be added in your caption.</small></div>'
     + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:13px 0">'
-    + '<label class="pick" style="display:flex;align-items:center;justify-content:center;gap:7px;min-height:52px;border:1px solid #cfe3d8;background:#f0fbf5;color:#147b4b;border-radius:14px;font-weight:800">📷 Photo / video<input type="file" accept="' + mediaAccept + '" data-photo hidden></label>'
+    + '<label class="pick" style="display:flex;align-items:center;justify-content:center;gap:7px;min-height:52px;border:1px solid #cfe3d8;background:#f0fbf5;color:#147b4b;border-radius:14px;font-weight:800">' + (kind === 'video' ? '🎥 ' : '📷 ') + mediaLabel + '<input type="file" accept="' + mediaAccept + '" data-photo hidden></label>'
     + '<div style="display:flex;align-items:center;justify-content:center;gap:7px;min-height:52px;border:1px solid #f0d58a;background:#fff9e9;color:#8a5a00;border-radius:14px;font-size:13px;font-weight:800">📍 ' + esc(place) + '</div></div>'
     + '<div class="pv" style="display:none;margin:10px 0;border-radius:15px;overflow:hidden"></div>'
     + '<div style="border:1px solid #e3eaf2;border-radius:16px;padding:13px;margin:13px 0;background:#fff">'
@@ -2838,7 +2838,8 @@ flipLive: async function () {
   try { await pub.videoTrack.restartTrack({ facingMode: lv.facing }); var v = document.querySelector('#lvstage video'); if (v) v.classList.toggle('mirror', lv.facing === 'user'); }
   catch (e) { toast('Could not switch camera'); }
 },
-videoSoon: function () { toast('Video and Live are coming in a later update'); },
+videoSoon: function () { closeModal(); newPostModal('video'); },
+newPhoto: function () { closeModal(); newPostModal('photo'); },
 refresh: async function () { toast('Refreshing...'); await loadAll(); render(true); toast('Up to date'); },
 toggleLang: function () { P.lang = P.lang === 'tp' ? 'en' : 'tp'; saveP(); render(true); toast(P.lang === 'tp' ? 'Tok Pisin' : 'English'); },
 toggleSaver: function () { P.saver = !P.saver; saveP(); render(true); toast(P.saver ? 'Data Saver on: photos hidden' : 'Data Saver off'); },
