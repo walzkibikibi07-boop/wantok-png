@@ -2219,7 +2219,8 @@ SCREENS.circles = function () {
 function sortedTalents() { return S.talents.slice().sort(function (a, b) { return ((S.votes[b.id] || {}).n || 0) - ((S.votes[a.id] || {}).n || 0); }); }
 function tcard(t, i) {
   var v = S.votes[t.id] || { n: 0, mine: false };
-  return '<div class="item" style="cursor:default"><div class="rank">' + (i < 3 ? ['🥇', '🥈', '🥉'][i] : (i + 1)) + '</div><div class="info"><b>' + esc(t.title) + '</b><small>' + esc(t.owner_name || 'Member') + ' • ' + esc(t.category || '') + '</small><small>' + esc(t.description || '') + '</small></div><div class="side"><button class="vote' + (v.mine ? ' on' : '') + '" data-a="vote" data-id="' + t.id + '">★ ' + v.n + '</button></div></div>';
+  var media = t.media_url ? (t.media_type === 'video' ? '<video src="' + esc(t.media_url) + '" controls playsinline preload="metadata" style="width:100%;max-height:300px;border-radius:12px;background:#000;margin-top:10px"></video>' : '<img src="' + esc(t.media_url) + '" alt="Talent photograph" loading="lazy" style="width:100%;max-height:300px;object-fit:contain;border-radius:12px;margin-top:10px">') : '';
+  return '<div class="item" style="cursor:default"><div class="rank">' + (i < 3 ? ['🥇', '🥈', '🥉'][i] : (i + 1)) + '</div><div class="info"><b>' + esc(t.title) + '</b><small>' + esc(t.owner_name || 'Member') + ' • ' + esc(t.category || '') + '</small><small>' + esc(t.description || '') + '</small>' + media + '</div><div class="side"><button class="vote' + (v.mine ? ' on' : '') + '" data-a="vote" data-id="' + t.id + '">★ ' + v.n + '</button></div></div>';
 }
 SCREENS.talent = function () { var a = sortedTalents(); return sub(T('Talent'), '<button class="btn sm" data-a="submitTalent">+ Enter</button>') + '<div class="pad"><div class="gnote">Vote for your favourite. Tap + Enter to show your own talent.</div>' + (a.length ? a.map(tcard).join('') : '<div class="empty">No entries yet. Be the first!</div>') + '</div>'; };
 
@@ -2483,9 +2484,15 @@ function reportModal() {
 function feedbackModal(topic) {
   sheet(topic ? 'Message: ' + topic : 'Send Feedback', '<form data-form="feedback" data-topic="' + esc(topic || 'App feedback') + '"><div class="field"><label class="l">Your name</label><input name="name" maxlength="80" value="' + esc(S.user ? myName() : '') + '"></div><div class="field"><label class="l">Phone or email (so we can reply)</label><input name="contact" maxlength="80" value="' + esc((S.profile && S.profile.phone) || (S.user && (S.user.phone || S.user.email)) || '') + '"></div><div class="field"><textarea name="text" rows="4" required maxlength="1500" placeholder="Type your message"></textarea></div><button class="btn">Send</button></form>');
 }
-function talentModal() {
+function talentModal(mode) {
   if (needLogin('Sign in to enter')) return;
-  sheet('Enter the Talent Showcase', '<form data-form="talent"><div class="field"><label class="l">Title</label><input name="title" required maxlength="100"></div><div class="field"><label class="l">Category</label><select name="cat">' + opts(TCAT) + '</select></div><div class="field"><label class="l">About your talent</label><textarea name="desc" rows="3" maxlength="300"></textarea></div><button class="btn">Enter</button></form>');
+  if (!mode) {
+    sheet('Add Your Talent', '<p class="gnote">Choose how you want to showcase your talent.</p><div class="row2"><button type="button" class="btn alt" data-a="talentPhoto">📷 Photograph</button><button type="button" class="btn alt" data-a="talentVideo">🎥 Video</button></div><button type="button" class="btn" style="width:100%;margin-top:10px" data-a="talentLive">🔴 Go Live</button>');
+    return;
+  }
+  var isVideo = mode === 'video';
+  tmpFile = null;
+  sheet('Add Talent ' + (isVideo ? 'Video' : 'Photograph'), '<form data-form="talent" data-media-kind="' + mode + '"><div class="field"><label class="l">Title</label><input name="title" required maxlength="100" placeholder="Name your performance or talent"></div><div class="field"><label class="l">Category</label><select name="cat">' + opts(TCAT) + '</select></div><div class="field"><label class="l">About your talent</label><textarea name="desc" rows="3" maxlength="300" placeholder="Tell PNG about your talent"></textarea></div><div class="field"><label class="l">' + (isVideo ? 'Choose video (maximum 50 MB)' : 'Choose photograph') + '</label><label class="pick">' + (isVideo ? '🎥 Choose video' : '📷 Choose photograph') + '<input type="file" accept="' + (isVideo ? 'video/mp4,video/quicktime,video/webm,video/*' : 'image/*') + '" data-photo hidden></label><div class="pv"></div></div><button class="btn" type="submit">Publish to Talent Showcase</button></form>');
 }
 function productModal(preselect) {
   if (needLogin('Sign in to add products')) return;
@@ -2905,6 +2912,9 @@ vote: async function (el) {
   if (r.error) { v.mine = was; v.n += was ? 1 : -1; render(true); toast('Could not save your vote'); }
 },
 submitTalent: function () { talentModal(); },
+talentPhoto: function () { talentModal('photo'); },
+talentVideo: function () { talentModal('video'); },
+talentLive: function () { closeModal(); actions.goLive(); },
 joinCircle: async function (el) {
   if (needLogin('Sign in to join circles')) return;
   var id = el.dataset.id, was = !!S.mycircles[id], c = by(S.circles, id);
@@ -3166,9 +3176,15 @@ feedback: async function (f) {
   closeModal(); toast('Sent. Tenkyu!');
 },
 talent: async function (f) {
-  var r = await q(db.from('talents').insert({ owner_name: myName(), title: val(f, 'title'), category: val(f, 'cat'), description: val(f, 'desc') || null }).select().single());
-  if (r.error) { toast('Could not enter: ' + r.error.message); return; }
-  S.talents.unshift(r.data); closeModal(); render(true); toast('You are in the showcase!');
+  var mode = f.dataset.mediaKind, row = { owner: S.user.id, owner_name: myName(), title: val(f, 'title'), category: val(f, 'cat'), description: val(f, 'desc') || null };
+  if (!tmpFile) { toast('Please choose a ' + (mode === 'video' ? 'video' : 'photograph') + ' first.'); return; }
+  try {
+    if (mode === 'video') { toast('Uploading talent video… please wait'); row.media_url = await uploadVideo(tmpFile); row.media_type = 'video'; }
+    else { toast('Uploading talent photograph… please wait'); row.media_url = await uploadPhoto(tmpFile, { allowOriginalOnDecodeError: true }); row.media_type = 'image'; }
+  } catch (e) { toast('Upload failed: ' + (e.message || 'Please try again.')); return; }
+  var r = await q(db.from('talents').insert(row).select().single());
+  if (r.error) { toast('Could not publish talent: ' + r.error.message); return; }
+  S.talents.unshift(r.data); tmpFile = null; closeModal(); render(true); toast('Your talent is now in the showcase!');
 },
 businessEnquiry: async function (f) {
    if (!S.user) { toast('Sign in first.'); return; }
