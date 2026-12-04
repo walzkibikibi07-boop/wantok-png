@@ -265,6 +265,7 @@ input,select,textarea{font-family:inherit;font-size:16px}
 .post p{padding:0 14px 10px;font-size:15px;line-height:1.4;white-space:pre-wrap;word-wrap:break-word}
 .post .media{display:block;width:100%;height:200px;object-fit:cover}
 .post{cursor:pointer}
+.post-full-back{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:2px 0 12px}.post-full-back button{font-weight:700;color:var(--blue);padding:8px 0}.post-full-back span{font-size:11px;color:#89919b}
 .post-full-head{display:flex;align-items:center;gap:10px;padding:4px 0 14px}
 .post-full-author{min-width:0;flex:1}.post-full-author b{display:block;font-size:15px}.post-full-author small{display:block;color:#777;font-size:12px;margin-top:3px}
 .post-full-text{font-size:16px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;padding:4px 0 16px}
@@ -2011,14 +2012,14 @@ function postFullView(id) {
     ? '<video class="post-full-media" src="' + esc(p.media_url) + '" controls playsinline preload="metadata"></video>'
     : '<img class="post-full-media" src="' + esc(p.media_url) + '" alt="' + esc(p.title || 'Post photo') + '">') : '';
   var own = S.user && p.author === S.user.id;
-  var html = '<div class="post-full-head">' + av(p.author_name, null, 46) + '<div class="post-full-author"><b>' + esc(p.author_name || 'Member') + (official ? '<span class="vt">✓</span>' : '') + '</b><small>' + esc(p.district || p.province || 'Papua New Guinea') + ' • ' + ago(p.created_at) + '</small></div>' +
+  var html = '<div class="post-full-back"><button type="button" data-a="close" aria-label="Back to feed">← Back to feed</button><span>Swipe right to go back</span></div><div class="post-full-head">' + av(p.author_name, null, 46) + '<div class="post-full-author"><b>' + esc(p.author_name || 'Member') + (official ? '<span class="vt">✓</span>' : '') + '</b><small>' + esc(p.district || p.province || 'Papua New Guinea') + ' • ' + ago(p.created_at) + '</small></div>' +
     (p.author ? '<button class="post-follow" data-a="toggleFollow" data-id="' + esc(p.author) + '" ' + (own ? 'disabled' : '') + '>' + (own ? 'Your post' : (S.following[p.author] ? 'Following' : '+ Follow')) + '</button>' : '') +
     '<button class="more" data-a="postMenu" data-id="' + p.id + '" aria-label="Post options">' + IC.dots + '</button></div>' +
     (p.body || p.title ? '<div class="post-full-text">' + esc(p.body || p.title) + '</div>' : '') + media +
     '<div class="post-full-stats"><span>' + r.n + ' reactions</span><span>' + cc + ' comments</span></div>' +
     '<div class="post-acts post-full-acts"><button class="' + (r.mine ? 'liked' : '') + '" data-a="like" data-id="' + p.id + '"><span class="post-reaction-emoji">' + (r.reaction ? ({like:'👍',love:'❤️',haha:'😂',wow:'😮',sad:'😢',support:'🙏',frustrated:'😤',angry:'😡'}[r.reaction] || '😊') : '😊') + '</span> React</button><button data-a="comment" data-id="' + p.id + '">' + IC.chat + ' Comment</button><button data-a="linkPost" data-id="' + p.id + '">🔗 Link</button></div>' +
     '<p class="post-full-hint">Viewing the full post</p>';
-  sheet('Post', html, 'style="max-height:95vh;padding-bottom:30px"');
+  sheet('Post', html, 'data-full-post="1" style="max-height:95vh;padding-bottom:30px"');
 }
 function feedPosts() {
   var pr = S.profile || {}, t = ui.feed;
@@ -3013,6 +3014,10 @@ async function savePostReaction(postId, reaction) {
   var res=same ? await q(db.from('post_reactions').delete().eq('post_id',p.id).eq('user_id',S.user.id)) : await q(db.from('post_reactions').upsert({post_id:p.id,user_id:S.user.id,reaction:reaction}));
   if(res.error){S.react[p.id]=previous;refreshPost(p.id);toast('Could not save reaction. Please try again.');}
 }
+var fullPostSwipeStart=null;
+document.addEventListener('pointerdown',function(e){var panel=e.target.closest&&e.target.closest('[data-full-post="1"]');if(!panel||e.target.closest('button,a,input,textarea,select,video')){fullPostSwipeStart=null;return;}if(e.clientX<55)fullPostSwipeStart={x:e.clientX,y:e.clientY,panel:panel};},{passive:true});
+document.addEventListener('pointerup',function(e){if(!fullPostSwipeStart)return;var g=fullPostSwipeStart;fullPostSwipeStart=null;if(!g.panel.isConnected)return;var dx=e.clientX-g.x,dy=e.clientY-g.y;if(dx>85&&Math.abs(dy)<65)closeModal();},{passive:true});
+document.addEventListener('pointercancel',function(){fullPostSwipeStart=null;});
 var reactionHoldTimer=null,reactionHoldButton=null,reactionHoldOpened=false;
 var postHoldTimer=null,postHoldTarget=null,postHoldOpened=false,postHoldStart=null;
 /* Long-press anywhere on a post (not its buttons or media controls) to open its Facebook-style options. */
