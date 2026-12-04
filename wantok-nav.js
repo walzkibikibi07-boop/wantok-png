@@ -21,7 +21,8 @@
     '.wk-right{display:flex;align-items:center;gap:10px}',
     '.wk-ib{position:relative;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.14);color:#fff;padding:0}',
     '.wk-ib svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}',
-    '.wk-ib.me{border:2px solid #f5b800}',
+    '.wk-ib.me{border:2px solid #f5b800;overflow:hidden;padding:0;background:#fff}',
+    '.wk-ib.me img{display:block;width:100%;height:100%;object-fit:cover;border-radius:50%}',
     '.wk-dot{position:absolute;top:-3px;right:-3px;min-width:17px;height:17px;border-radius:9px;background:#e11d2e;color:#fff;font-size:10px;font-weight:700;display:none;place-items:center;padding:0 4px}',
     '.wk-dot.on{display:grid}',
 
@@ -142,7 +143,23 @@
   nav.addEventListener('click', closeD);
 
   var MAP = { home: 'home', market: 'market', jobs: 'work', gov: 'gov' };
+  function syncProfileAvatar() {
+    var source = document.querySelector('.hdr-icons .avatar');
+    var target = document.querySelector('.wk-ib.me');
+    if (!source || !target) return;
+    target.innerHTML = source.innerHTML || I.user;
+    var photo = target.querySelector('img');
+    if (photo) {
+      photo.alt = 'Your profile photo';
+      photo.style.width = '100%';
+      photo.style.height = '100%';
+      photo.style.objectFit = 'cover';
+      photo.style.borderRadius = '50%';
+    }
+  }
+
   function update() {
+    syncProfileAvatar();
     var h = document.querySelector('#screen .sh h2');
     var ht = h ? h.textContent.trim() : '';
     var a = document.querySelector('#tabs button.active');
