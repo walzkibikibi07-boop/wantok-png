@@ -2914,7 +2914,7 @@ vote: async function (el) {
 submitTalent: function () { talentModal(); },
 talentPhoto: function () { talentModal('photo'); },
 talentVideo: function () { talentModal('video'); },
-talentLive: function () { closeModal(); actions.goLive(); },
+talentLive: function () { closeModal(); A.goLive(); },
 joinCircle: async function (el) {
   if (needLogin('Sign in to join circles')) return;
   var id = el.dataset.id, was = !!S.mycircles[id], c = by(S.circles, id);
