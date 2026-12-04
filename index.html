@@ -1326,7 +1326,8 @@ async function loadFeed() {
 async function loadBusinessDeptRecords() {
   var r = await q(db.from('business_department_records').select('*').order('created_at', { ascending: false }).limit(200));
   if (r.data) S.businessDeptRecords = r.data;
-}\nasync function loadBusinesses() {
+}
+async function loadBusinesses() {
   var r = await q(db.from('businesses').select('id,name,trading_name,category,province,district,llg,town,village,phone,whatsapp,website,description,products,services,delivery,status,is_verified,owner,created_at').order('created_at', { ascending: false }).limit(300));
   if (r.data) S.businesses = r.data;
   var p = await q(db.from('products').select('id,business_id,name,description,price_kina,unit,photo_url,in_stock,created_at').order('created_at', { ascending: false }).limit(500));
