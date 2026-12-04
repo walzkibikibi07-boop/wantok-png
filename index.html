@@ -3040,6 +3040,7 @@ document.addEventListener('pointerup',function(){clearTimeout(reactionHoldTimer)
 document.addEventListener('pointercancel',function(){clearTimeout(reactionHoldTimer);});
 document.addEventListener('click', function (e) {
  if(reactionHoldOpened&&e.target.closest&&e.target.closest('[data-a="like"]')){e.preventDefault();reactionHoldOpened=false;reactionHoldButton=null;return;}
+  if(postHoldOpened){postHoldOpened=false;return;}
   var card = e.target.closest && e.target.closest('.post[data-post]');
   if (card && !e.target.closest('button,a,input,textarea,select,video,[contenteditable="true"]')) { postFullView(card.getAttribute('data-post')); return; }
   var el = e.target.closest && e.target.closest('[data-a]'); if (!el) return;
