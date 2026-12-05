@@ -2055,8 +2055,8 @@ async function loadSocialActivity() {
       var cr = await q(db.from('post_comments').select('post_id,user_id,author_name,body,created_at').in('post_id', ids).neq('user_id', S.user.id).order('created_at', { ascending: false }).limit(60));
       if (!cr.error) (cr.data || []).forEach(function (x) { actorIds.push(x.user_id); events.push({ type:'comment', post_id:x.post_id, actor:x.author_name || '', actor_id:x.user_id, body:x.body, created_at:x.created_at }); });
     }
-    var fr = await q(db.from('user_follows').select('follower_id').eq('followed_id', S.user.id).limit(60));
-    if (!fr.error) (fr.data || []).forEach(function (x) { actorIds.push(x.follower_id); events.push({ type:'follow', actor_id:x.follower_id, created_at:new Date().toISOString() }); });
+    var fr = await q(db.from('user_follows').select('follower_id,created_at').eq('followed_id', S.user.id).order('created_at', { ascending: false }).limit(60));
+    if (!fr.error) (fr.data || []).forEach(function (x) { actorIds.push(x.follower_id); events.push({ type:'follow', actor_id:x.follower_id, created_at:x.created_at || new Date().toISOString() }); });
     var uniqueActors = Array.from(new Set(actorIds.filter(Boolean)));
     if (uniqueActors.length) {
       var profiles = await q(db.from('profiles').select('user_id,full_name').in('user_id', uniqueActors));
