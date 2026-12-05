@@ -2048,15 +2048,25 @@ async function loadSocialActivity() {
     var mine = await q(db.from('posts').select('id').eq('author', S.user.id).order('created_at', { ascending: false }).limit(100));
     if (mine.error) throw mine.error;
     var ids = (mine.data || []).map(function (p) { return p.id; });
-    var events = [];
+    var events = [], actorIds = [];
     if (ids.length) {
       var rr = await q(db.from('post_reactions').select('post_id,user_id,reaction,created_at').in('post_id', ids).neq('user_id', S.user.id).order('created_at', { ascending: false }).limit(60));
-      if (!rr.error) (rr.data || []).forEach(function (x) { events.push({ type:'reaction', post_id:x.post_id, actor:'A WANTOK PNG member', reaction:x.reaction, created_at:x.created_at }); });
+      if (!rr.error) (rr.data || []).forEach(function (x) { actorIds.push(x.user_id); events.push({ type:'reaction', post_id:x.post_id, actor_id:x.user_id, reaction:x.reaction, created_at:x.created_at }); });
       var cr = await q(db.from('post_comments').select('post_id,user_id,author_name,body,created_at').in('post_id', ids).neq('user_id', S.user.id).order('created_at', { ascending: false }).limit(60));
-      if (!cr.error) (cr.data || []).forEach(function (x) { events.push({ type:'comment', post_id:x.post_id, actor:x.author_name || 'A WANTOK PNG member', body:x.body, created_at:x.created_at }); });
+      if (!cr.error) (cr.data || []).forEach(function (x) { actorIds.push(x.user_id); events.push({ type:'comment', post_id:x.post_id, actor:x.author_name || '', actor_id:x.user_id, body:x.body, created_at:x.created_at }); });
     }
     var fr = await q(db.from('user_follows').select('follower_id').eq('followed_id', S.user.id).limit(60));
-    if (!fr.error) (fr.data || []).forEach(function (x) { events.push({ type:'follow', actor:'A new member', created_at:new Date().toISOString() }); });
+    if (!fr.error) (fr.data || []).forEach(function (x) { actorIds.push(x.follower_id); events.push({ type:'follow', actor_id:x.follower_id, created_at:new Date().toISOString() }); });
+    var uniqueActors = Array.from(new Set(actorIds.filter(Boolean)));
+    if (uniqueActors.length) {
+      var profiles = await q(db.from('profiles').select('user_id,full_name').in('user_id', uniqueActors));
+      if (!profiles.error) {
+        var names = {};
+        (profiles.data || []).forEach(function (p) { names[p.user_id] = p.full_name; });
+        events.forEach(function (x) { if (!x.actor && x.actor_id && names[x.actor_id]) x.actor = names[x.actor_id]; });
+      }
+    }
+    events.forEach(function (x) { if (!x.actor) x.actor = 'A WANTOK PNG member'; });
     events.sort(function (a,b) { return tsOf(b.created_at) - tsOf(a.created_at); });
     S.socialActivity = events.slice(0, 60);
     S.socialActivityAt = Date.now();
