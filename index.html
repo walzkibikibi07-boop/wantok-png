@@ -1290,7 +1290,7 @@ function T(s) { return (P.lang === 'tp' && TP[s]) || s; }
 
 /* ---------- state ---------- */
 var S = { user: null, profile: null, posts: [], react: {}, ccount: {}, listings: [], saved: {}, jobs: [], applied: {}, stories: [], notices: [], services: [], businesses: [], products: [],
-  circles: [], ccounts: {}, mycircles: {}, talents: [], votes: {}, reports: [], msgs: [], marketEnquiries: [], cmsgs: {}, businessInbox: [], myBusinessEnquiries: [], businessDeptRecords: [], following: {}, savedPosts: {}, socialActivity: [], socialActivityAt: 0, socialActivityLoading: false, socialActivityError: '', loaded: false };
+  circles: [], ccounts: {}, mycircles: {}, talents: [], votes: {}, reports: [], msgs: [], marketEnquiries: [], marketOrders: [], cmsgs: {}, businessInbox: [], myBusinessEnquiries: [], businessDeptRecords: [], following: {}, savedPosts: {}, socialActivity: [], socialActivityAt: 0, socialActivityLoading: false, socialActivityError: '', loaded: false };
 var ui = { mq: '', mcat: 'All', mtab: 'shop', jq: '', jcat: 'All', jtab: 'find', bq: '', feed: 'png', auth: { tab: 'phone', step: 'enter', phone: '', mode: 'in' } };
 var stack = [{ n: 'home', p: {} }];
 var tmpFile = null, histOK = false, afterClose = false, pollT = null, booted = false;
@@ -1381,6 +1381,7 @@ async function loadTalents() {
 async function loadReports() { S.reports = []; if (!S.user) return; var r = await q(db.from('reports').select('*').order('created_at', { ascending: false }).limit(100)); if (r.data) S.reports = r.data; }
 async function loadMsgs() { if (!S.user) { S.msgs = []; return; } var r = await q(db.from('messages').select('*').order('created_at', { ascending: false }).limit(500)); if (r.data) S.msgs = r.data.slice().reverse(); }
 async function loadMarketEnquiries() { S.marketEnquiries = []; if (!S.user) return; var r = await q(db.from('messages').select('id,sender,recipient,sender_name,recipient_name,body,created_at,read_at').eq('recipient', S.user.id).like('body', 'PRODUCT ENQUIRY%').order('created_at', { ascending: false }).limit(100)); if (r.data) S.marketEnquiries = r.data; }
+async function loadMarketOrders() { S.marketOrders = []; if (!S.user) return; var filter = 'seller_id.eq.' + S.user.id + ',customer_id.eq.' + S.user.id; var r = await q(db.from('market_orders').select('*').or(filter).order('created_at', { ascending: false }).limit(100)); if (r.data) S.marketOrders = r.data; }
 async function loadAll() {
   await Promise.all([loadFeed(), loadListings(), loadJobs(), loadStories(), loadNotices(), loadServices(), loadCircles(), loadTalents(), loadReports(), loadMsgs(), loadBusinessDeptRecords()]);
   S.loaded = true;
@@ -2131,25 +2132,67 @@ function marketItems() {
   });
   return a.length ? a.map(lcard).join('') : '<div class="empty">' + (ui.mtab === 'mine' ? 'You have not listed any products yet. Tap <b>+ Sell</b> to add your first item.' : 'No approved listings found. Try another category or search.') + '</div>';
 }
+function marketEnquiryData(m) {
+  var body = String(m.body || '').replace(/\\n/g, '\n');
+  function field(label) { var re = new RegExp('(?:^|\\n)' + label + ':\\s*([^\\n]*)', 'i'); var hit = body.match(re); return hit ? hit[1].trim() : ''; }
+  return { product: field('Product') || 'Product enquiry', listingId: Number(field('Listing ID')) || null, customer: field('Customer') || m.sender_name || 'Customer', price: field('Listed price'), quantity: field('Quantity'), fulfilment: field('Fulfilment'), phone: field('Phone'), location: field('Delivery location'), message: field('Message') };
+}
 function marketEnquiryItems() {
   if (!S.user) return '<div class="empty">Sign in to manage customer enquiries.</div>';
   var rows = S.marketEnquiries || [];
   if (!rows.length) return '<div class="empty">No product enquiries have arrived yet. New customer enquiries sent to your listings will appear here.</div>';
   return rows.map(function (m) {
-    var body = String(m.body || '').replace(/\\n/g, '\n');
-    function field(label) { var re = new RegExp('(?:^|\\n)' + label + ':\\s*([^\\n]*)', 'i'); var hit = body.match(re); return hit ? hit[1].trim() : ''; }
-    var product = field('Product') || 'Product enquiry', customer = field('Customer') || m.sender_name || 'Customer';
-    var price = field('Listed price'), qty = field('Quantity'), fulfilment = field('Fulfilment'), phone = field('Phone'), location = field('Delivery location'), message = field('Message');
-    return '<article class="card" style="padding:14px;margin:10px 0"><div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><div><b>🛍️ ' + esc(product) + '</b><div class="meta">From ' + esc(customer) + ' • ' + esc(ago(m.created_at)) + '</div></div><span class="pill">Customer enquiry</span></div>'
-      + '<div class="meta" style="margin-top:9px">' + (price ? 'Listed price: ' + esc(price) + ' • ' : '') + (qty ? 'Quantity: ' + esc(qty) + '<br>' : '') + (fulfilment ? esc(fulfilment) : '') + (location ? '<br>Delivery location: ' + esc(location) : '') + (phone ? '<br>Customer phone: ' + esc(phone) : '') + '</div>'
-      + (message ? '<p class="desc" style="margin:9px 0">' + esc(message) + '</p>' : '')
-      + '<button class="btn" style="width:100%;margin-top:8px" data-a="openChat" data-id="' + esc(m.sender) + '" data-name="' + esc(customer) + '">Reply to customer</button></article>';
+    var d = marketEnquiryData(m);
+    var create = d.listingId ? '<button class="btn" data-a="createMarketOrder" data-id="' + esc(m.id) + '">Create order</button>' : '<span class="meta">This is an older enquiry. Reply in Messages; new enquiries support order creation.</span>';
+    return '<article class="card" style="padding:14px;margin:10px 0"><div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><div><b>🛍️ ' + esc(d.product) + '</b><div class="meta">From ' + esc(d.customer) + ' • ' + esc(ago(m.created_at)) + '</div></div><span class="pill">Customer enquiry</span></div>'
+      + '<div class="meta" style="margin-top:9px">' + (d.price ? 'Listed price: ' + esc(d.price) + ' • ' : '') + (d.quantity ? 'Quantity: ' + esc(d.quantity) + '<br>' : '') + (d.fulfilment ? esc(d.fulfilment) : '') + (d.location ? '<br>Delivery location: ' + esc(d.location) : '') + (d.phone ? '<br>Customer phone: ' + esc(d.phone) : '') + '</div>'
+      + (d.message ? '<p class="desc" style="margin:9px 0">' + esc(d.message) + '</p>' : '')
+      + '<div class="row2" style="margin-top:8px">' + create + '<button class="btn alt" data-a="openChat" data-id="' + esc(m.sender) + '" data-name="' + esc(d.customer) + '">Reply to customer</button></div></article>';
   }).join('');
 }
+function marketOrderStatusLabel(status) {
+  return ({new:'New order',seller_contacted:'Seller contacted',processing:'Processing',ready_for_collection:'Ready for collection',out_for_delivery:'Out for delivery',completed:'Completed',cancelled:'Cancelled'})[status] || status;
+}
+function marketOrderItems() {
+  if (!S.user) return '<div class="empty">Sign in to view Market orders.</div>';
+  var rows = S.marketOrders || [];
+  if (!rows.length) return '<div class="empty">No Market orders yet. Sellers can create an order from a customer enquiry after agreeing on the details.</div>';
+  return rows.map(function (o) {
+    var seller = String(o.seller_id) === String(S.user.id), terminal = o.status === 'completed' || o.status === 'cancelled';
+    var next = o.status === 'new' ? 'seller_contacted' : o.status === 'seller_contacted' ? 'processing' : o.status === 'processing' ? (o.fulfilment === 'delivery' ? 'out_for_delivery' : 'ready_for_collection') : (o.status === 'ready_for_collection' || o.status === 'out_for_delivery') ? 'completed' : null;
+    var nextLabel = next === 'seller_contacted' ? 'Mark contacted' : next === 'processing' ? 'Start processing' : next === 'out_for_delivery' ? 'Mark out for delivery' : next === 'ready_for_collection' ? 'Ready for collection' : next === 'completed' ? 'Mark completed' : '';
+    var actions = seller && !terminal ? '<div class="row2" style="margin-top:10px">' + (next ? '<button class="btn" data-a="updateMarketOrder" data-id="' + esc(o.id) + '" data-status="' + next + '">' + nextLabel + '</button>' : '') + '<button class="btn alt danger" data-a="updateMarketOrder" data-id="' + esc(o.id) + '" data-status="cancelled">Cancel order</button></div>' + (o.fulfilment === 'delivery' ? '<button class="btn alt" style="width:100%;margin-top:8px" data-a="setMarketOrderTracking" data-id="' + esc(o.id) + '">Add / update delivery reference</button>' : '') : '';
+    return '<article class="card" style="padding:14px;margin:10px 0"><div style="display:flex;justify-content:space-between;gap:10px"><div><b>🧾 ' + esc(o.listing_title) + '</b><div class="meta">Order #' + esc(o.id) + ' • ' + esc(ago(o.created_at)) + '</div></div><span class="pill">' + esc(marketOrderStatusLabel(o.status)) + '</span></div>'
+      + '<div class="meta" style="margin-top:9px">Quantity: ' + esc(o.quantity) + (o.agreed_price ? '<br>Agreed price: ' + esc(o.agreed_price) : '') + '<br>' + (o.fulfilment === 'delivery' ? 'Delivery' : 'Collection / pickup') + (o.delivery_address ? ' • ' + esc(o.delivery_address) : '') + '<br>' + (seller ? 'Customer: ' + esc(o.customer_name) + ' • ' + esc(o.customer_phone) : 'Seller: ' + esc(o.seller_id === S.user.id ? myName() : 'WANTOK PNG seller')) + '</div>'
+      + (o.tracking_reference ? '<p class="meta">Delivery reference: <b>' + esc(o.tracking_reference) + '</b></p>' : '')
+      + (o.seller_note ? '<p class="desc">' + esc(o.seller_note) + '</p>' : '') + actions + '</article>';
+  }).join('');
+}
+function marketOrderModal(m) {
+  if (!S.user) { authModal('Sign in to create a Market order'); return; }
+  var d = marketEnquiryData(m), l = d.listingId ? by(S.listings, d.listingId) : null;
+  if (!l || String(l.owner) !== String(S.user.id) || String(m.recipient) !== String(S.user.id)) { toast('This enquiry is not linked to one of your active listings.'); return; }
+  var fulfil = /delivery/i.test(d.fulfilment) ? 'delivery' : 'pickup';
+  var body = '<div class="gnote">Create an order only after the customer and seller have agreed on the product, quantity, price and fulfilment. No online payment is collected.</div>'
+    + '<p><b>' + esc(d.product) + '</b><br><span class="meta">Customer: ' + esc(d.customer) + ' • ' + esc(d.phone || 'No phone supplied') + '</span></p>'
+    + '<form data-form="marketOrder" data-enquiry="' + esc(m.id) + '">'
+    + '<div class="field"><label class="l">Agreed quantity</label><input name="quantity" type="number" min="1" max="100000" step="1" required value="' + esc(d.quantity || '1') + '"></div>'
+    + '<div class="field"><label class="l">Agreed price / total (Kina or agreed terms)</label><input name="agreed_price" maxlength="80" value="' + esc(d.price === 'Ask seller' ? '' : d.price) + '" placeholder="e.g. K250 total"></div>'
+    + '<div class="field"><label class="l">Fulfilment</label><select name="fulfilment"><option value="pickup"' + (fulfil === 'pickup' ? ' selected' : '') + '>Collection / pickup</option><option value="delivery"' + (fulfil === 'delivery' ? ' selected' : '') + '>Delivery</option></select></div>'
+    + '<div class="field"><label class="l">Delivery location (required for delivery)</label><input name="delivery_address" maxlength="300" value="' + esc(d.location) + '"></div>'
+    + '<div class="field"><label class="l">Customer phone</label><input name="customer_phone" required maxlength="40" value="' + esc(d.phone) + '"></div>'
+    + '<div class="field"><label class="l">Seller note (optional)</label><textarea name="seller_note" rows="2" maxlength="1000" placeholder="Agreed collection time or delivery instructions"></textarea></div>'
+    + '<button class="btn">Confirm and create order</button></form>';
+  sheet('Create Market order', body);
+}
 SCREENS.market = function () {
+  var inner = ui.mtab === 'enquiries'
+    ? '<div class="pad"><div class="sh"><h3>Customer enquiries</h3><button class="btn sm alt" data-a="refreshMarketEnquiries">Refresh</button></div>' + marketEnquiryItems() + '</div>'
+    : ui.mtab === 'orders'
+      ? '<div class="pad"><div class="sh"><h3>Order management</h3><button class="btn sm alt" data-a="refreshMarketOrders">Refresh</button></div><p class="meta">Track orders you sell and orders you place. Only the seller can update progress.</p>' + marketOrderItems() + '</div>'
+      : '<div class="pad"><div class="sbox">' + IC.search + '<input data-live="market" placeholder="Search products, sellers or categories" value="' + esc(ui.mq) + '"></div></div><div class="chips" id="mcats">' + chipsHtml(['All'].concat(LCAT), ui.mcat, 'mCat') + '</div><div class="pad" id="mlist">' + marketItems() + '</div>';
   return '<div class="sh"><h2>' + T('Market') + '</h2><button class="btn sm" data-a="sell">+ ' + T('Sell') + '</button></div>'
-    + '<div class="tabs"><button class="tb' + (ui.mtab === 'shop' ? ' on' : '') + '" data-a="mTab" data-v="shop">Shop products</button><button class="tb' + (ui.mtab === 'mine' ? ' on' : '') + '" data-a="mTab" data-v="mine">My listings</button><button class="tb' + (ui.mtab === 'enquiries' ? ' on' : '') + '" data-a="mTab" data-v="enquiries">Seller enquiries</button></div>'
-    + (ui.mtab === 'enquiries' ? '<div class="pad"><div class="sh"><h3>Customer enquiries</h3><button class="btn sm alt" data-a="refreshMarketEnquiries">Refresh</button></div>' + marketEnquiryItems() + '</div>' : '<div class="pad"><div class="sbox">' + IC.search + '<input data-live="market" placeholder="Search products, sellers or categories" value="' + esc(ui.mq) + '"></div></div><div class="chips" id="mcats">' + chipsHtml(['All'].concat(LCAT), ui.mcat, 'mCat') + '</div><div class="pad" id="mlist">' + marketItems() + '</div>');
+    + '<div class="tabs"><button class="tb' + (ui.mtab === 'shop' ? ' on' : '') + '" data-a="mTab" data-v="shop">Shop products</button><button class="tb' + (ui.mtab === 'mine' ? ' on' : '') + '" data-a="mTab" data-v="mine">My listings</button><button class="tb' + (ui.mtab === 'enquiries' ? ' on' : '') + '" data-a="mTab" data-v="enquiries">Seller enquiries</button><button class="tb' + (ui.mtab === 'orders' ? ' on' : '') + '" data-a="mTab" data-v="orders">Orders</button></div>' + inner;
 };
 function businessItems() {
   var qtext = (ui.bq || '').toLowerCase();
@@ -3011,8 +3054,12 @@ enquireListing: function (el) { var l = by(S.listings, el.dataset.id); if (l) li
 shareListing: function (el) { var l = by(S.listings, el.dataset.id); if (l) share('WANTOK PNG', l.title + ' - ' + (l.price || '')); },
 delListing: async function (el) { if (!confirm('Delete this listing?')) return; var r = await q(db.from('listings').delete().eq('id', el.dataset.id).select()); if (r.error || !(r.data || []).length) { toast('Could not delete'); return; } S.listings = S.listings.filter(function (l) { return String(l.id) !== String(el.dataset.id); }); back(); toast('Listing deleted'); },
 sell: function () { sellModal(); },
-mTab: function (el) { if (el.dataset.v !== 'shop' && !S.user) { authModal('Sign in to manage your Market activity'); return; } ui.mtab = el.dataset.v; ui.mcat = 'All'; ui.mq = ''; if (ui.mtab === 'enquiries') loadMarketEnquiries().then(function () { if (stack[stack.length - 1].n === 'market' && ui.mtab === 'enquiries') render(true); }); render(true); },
+mTab: function (el) { if (el.dataset.v !== 'shop' && !S.user) { authModal('Sign in to manage your Market activity'); return; } ui.mtab = el.dataset.v; ui.mcat = 'All'; ui.mq = ''; if (ui.mtab === 'enquiries') loadMarketEnquiries().then(function () { if (stack[stack.length - 1].n === 'market' && ui.mtab === 'enquiries') render(true); }); if (ui.mtab === 'orders') loadMarketOrders().then(function () { if (stack[stack.length - 1].n === 'market' && ui.mtab === 'orders') render(true); }); render(true); },
 refreshMarketEnquiries: async function () { await loadMarketEnquiries(); render(true); toast('Seller enquiries refreshed.'); },
+refreshMarketOrders: async function () { await loadMarketOrders(); render(true); toast('Market orders refreshed.'); },
+createMarketOrder: function (el) { var m = by(S.marketEnquiries, el.dataset.id); if (m) marketOrderModal(m); },
+updateMarketOrder: async function (el) { var o = by(S.marketOrders, el.dataset.id); if (!o || String(o.seller_id) !== String(S.user && S.user.id)) { toast('Only the seller can update this order.'); return; } var status = el.dataset.status; var r = await q(db.from('market_orders').update({ status: status }).eq('id', o.id).select().single()); if (r.error || !r.data) { toast('Could not update order: ' + ((r.error && r.error.message) || 'Please refresh and try again.')); return; } var notice = 'MARKET ORDER UPDATE\\nOrder #' + o.id + '\\nProduct: ' + o.listing_title + '\\nStatus: ' + marketOrderStatusLabel(status); var msg = await q(db.from('messages').insert({ recipient: o.customer_id, recipient_name: o.customer_name, sender_name: myName(), body: notice }).select().single()); await loadMarketOrders(); render(true); toast(msg.error ? 'Order updated. Customer message alert could not be sent.' : 'Order progress updated and customer notified.'); },
+setMarketOrderTracking: async function (el) { var o = by(S.marketOrders, el.dataset.id); if (!o || String(o.seller_id) !== String(S.user && S.user.id)) return; var value = prompt('Enter delivery tracking or reference:', o.tracking_reference || ''); if (value === null) return; var r = await q(db.from('market_orders').update({ tracking_reference: value.trim() || null }).eq('id', o.id).select().single()); if (r.error) { toast('Could not save delivery reference: ' + r.error.message); return; } await loadMarketOrders(); render(true); toast('Delivery reference saved.'); },
 mCat: function (el) { ui.mcat = el.dataset.v; $('#mcats').innerHTML = chipsHtml(['All'].concat(LCAT), ui.mcat, 'mCat'); $('#mlist').innerHTML = marketItems(); },
 jCat: function (el) { ui.jcat = el.dataset.v; $('#jcats').innerHTML = chipsHtml(['All'].concat(JCAT), ui.jcat, 'jCat'); $('#jlist').innerHTML = jobItems(); },
 jTab: function (el) { ui.jtab = el.dataset.v; render(true); },
@@ -3267,6 +3314,20 @@ post: async function (f) {
   if (r.error) { toast('Post not published: ' + r.error.message); console.error('WANTOK PNG post insert failed', r.error); return; }
   S.posts.unshift(r.data); ui.feed = 'png'; closeModal(); tab('home'); toast('Posted!');
 },
+marketOrder: async function (f) {
+  if (!S.user) { toast('Sign in first.'); return; }
+  var m = by(S.marketEnquiries, f.dataset.enquiry), d = m ? marketEnquiryData(m) : null, l = d && d.listingId ? by(S.listings, d.listingId) : null;
+  var qty = Number(val(f, 'quantity')), fulfilment = val(f, 'fulfilment'), address = val(f, 'delivery_address').trim(), phone = val(f, 'customer_phone').trim();
+  if (!m || !d || !l || String(m.recipient) !== String(S.user.id) || String(l.owner) !== String(S.user.id) || !m.sender || String(m.sender) === String(S.user.id)) { toast('This enquiry cannot be converted into an order.'); return; }
+  if (!Number.isInteger(qty) || qty < 1 || qty > 100000 || !phone || (fulfilment === 'delivery' && !address)) { toast('Check quantity, customer phone and delivery location.'); return; }
+  var row = { seller_id: S.user.id, customer_id: m.sender, listing_id: l.id, source_enquiry_id: m.id, listing_title: l.title, quantity: qty, agreed_price: val(f, 'agreed_price').trim() || null, fulfilment: fulfilment, delivery_address: address || null, customer_name: d.customer, customer_phone: phone, seller_note: val(f, 'seller_note').trim() || null };
+  var r = await q(db.from('market_orders').insert(row).select().single());
+  if (r.error) { toast(/duplicate|unique/i.test(r.error.message) ? 'An order has already been created from this enquiry.' : 'Could not create order: ' + r.error.message); return; }
+  var notice = 'MARKET ORDER UPDATE\\nOrder #' + r.data.id + '\\nProduct: ' + l.title + '\\nStatus: New order created. The seller will update progress here.';
+  var msg = await q(db.from('messages').insert({ recipient: m.sender, recipient_name: d.customer, sender_name: myName(), body: notice }).select().single());
+  await loadMarketOrders(); closeModal(); ui.mtab = 'orders'; render(true);
+  toast(msg.error ? 'Order created. The customer can view it under Market > Orders.' : 'Order created and customer notified.');
+},
 listingEnquiry: async function (f) {
   if (!S.user) { toast('Sign in first.'); return; }
   var l = by(S.listings, f.dataset.listing), qty = Number(val(f, 'quantity'));
@@ -3274,7 +3335,7 @@ listingEnquiry: async function (f) {
   var fulfilment = val(f, 'fulfilment'), address = val(f, 'delivery_address').trim();
   if (!l || !l.owner || String(l.owner) === String(S.user.id)) { toast('This seller listing is not available for enquiry.'); return; }
   if (!name || !phone || !message || !Number.isInteger(qty) || qty < 1 || qty > 100000 || (fulfilment === 'delivery' && !address)) { toast('Please check your name, phone, quantity, message and delivery location.'); return; }
-  var body = 'PRODUCT ENQUIRY\\nProduct: ' + l.title + '\\nListed price: ' + (l.price || 'Ask seller') + '\\nQuantity: ' + qty + '\\nFulfilment: ' + (fulfilment === 'delivery' ? 'Delivery requested' : 'Collection / pickup') + (address ? '\\nDelivery location: ' + address : '') + '\\nCustomer: ' + name + '\\nPhone: ' + phone + '\\nMessage: ' + message;
+  var body = 'PRODUCT ENQUIRY\\nProduct: ' + l.title + '\\nListing ID: ' + l.id + '\\nListed price: ' + (l.price || 'Ask seller') + '\\nQuantity: ' + qty + '\\nFulfilment: ' + (fulfilment === 'delivery' ? 'Delivery requested' : 'Collection / pickup') + (address ? '\\nDelivery location: ' + address : '') + '\\nCustomer: ' + name + '\\nPhone: ' + phone + '\\nMessage: ' + message;
   var r = await q(db.from('messages').insert({ recipient: l.owner, recipient_name: l.seller_name || 'Seller', sender_name: myName(), body: body }).select().single());
   if (r.error) { toast('Could not send enquiry: ' + r.error.message); return; }
   S.msgs.push(r.data); closeModal(); go('chat', { id: l.owner, name: l.seller_name || 'Seller' }); toast('Product enquiry sent to the seller.');
