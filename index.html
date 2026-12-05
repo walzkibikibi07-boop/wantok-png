@@ -1291,7 +1291,7 @@ function T(s) { return (P.lang === 'tp' && TP[s]) || s; }
 /* ---------- state ---------- */
 var S = { user: null, profile: null, posts: [], react: {}, ccount: {}, listings: [], saved: {}, jobs: [], applied: {}, stories: [], notices: [], services: [], businesses: [], products: [],
   circles: [], ccounts: {}, mycircles: {}, talents: [], votes: {}, reports: [], msgs: [], cmsgs: {}, businessInbox: [], myBusinessEnquiries: [], businessDeptRecords: [], following: {}, savedPosts: {}, socialActivity: [], socialActivityAt: 0, socialActivityLoading: false, socialActivityError: '', loaded: false };
-var ui = { mq: '', mcat: 'All', jq: '', jcat: 'All', jtab: 'find', bq: '', feed: 'png', auth: { tab: 'phone', step: 'enter', phone: '', mode: 'in' } };
+var ui = { mq: '', mcat: 'All', mtab: 'shop', jq: '', jcat: 'All', jtab: 'find', bq: '', feed: 'png', auth: { tab: 'phone', step: 'enter', phone: '', mode: 'in' } };
 var stack = [{ n: 'home', p: {} }];
 var tmpFile = null, histOK = false, afterClose = false, pollT = null, booted = false;
 
@@ -1988,8 +1988,9 @@ function pic(l, big) {
   return '<div class="pic' + (big ? ' big' : '') + '" style="background:' + (CAT_GRAD[l.category] || CAT_GRAD.Other) + '">' + img + '</div>';
 }
 function lcard(l) {
-  var sv = S.saved[l.id];
-  return '<div class="item" data-a="openListing" data-id="' + l.id + '">' + pic(l) + '<div class="info"><b>' + esc(l.title) + '</b><em>' + esc(l.price || 'Ask') + '</em><small>' + esc(l.seller_name || 'Seller') + ' • ' + esc(l.district || l.province || 'PNG') + ' • ' + ago(l.created_at) + '</small><span class="pill">' + esc(l.category || 'Other') + '</span></div><div class="side"><button class="' + (sv ? 'on' : '') + '" data-a="saveListing" data-id="' + l.id + '" aria-label="Save">' + IC.heart + '</button><button data-a="msgSeller" data-id="' + l.id + '" aria-label="Message seller">' + IC.chat + '</button></div></div>';
+  var sv = S.saved[l.id], own = S.user && String(l.owner) === String(S.user.id);
+  var state = own && l.status && l.status !== 'approved' ? '<span class="pill" style="background:#fff0c2;color:#805800">' + esc(l.status === 'pending' ? 'Pending review' : l.status) + '</span>' : '';
+  return '<div class="item" data-a="openListing" data-id="' + l.id + '">' + pic(l) + '<div class="info"><b>' + esc(l.title) + '</b><em>' + esc(l.price || 'Ask') + '</em><small>' + esc(l.seller_name || 'Seller') + ' • ' + esc(l.district || l.province || 'PNG') + ' • ' + ago(l.created_at) + '</small><span class="pill">' + esc(l.category || 'Other') + '</span>' + state + '</div><div class="side"><button class="' + (sv ? 'on' : '') + '" data-a="saveListing" data-id="' + l.id + '" aria-label="Save">' + IC.heart + '</button><button data-a="msgSeller" data-id="' + l.id + '" aria-label="Message seller">' + IC.chat + '</button></div></div>';
 }
 function jcard(j) {
   return '<div class="item" data-a="openJob" data-id="' + j.id + '"><div class="pic" style="background:linear-gradient(135deg,#f5b800,#a4701a)"><span class="jic">' + IC.job + '</span></div><div class="info"><b>' + esc(j.title) + '</b><em>' + esc(j.pay || '') + '</em><small>' + esc(j.employer || '') + ' • ' + esc(j.location || j.town || j.province || '') + '</small><span class="pill">' + esc(j.job_type || 'Job') + '</span>' + (j.status === 'pending' ? ' <span class="pill" style="background:#fff0c2;color:#8a6200">Waiting for approval</span>' : '') + '</div><div class="side">' + (S.applied[j.id] ? '<span class="done">✓</span>' : '') + '</div></div>';
@@ -2122,11 +2123,17 @@ SCREENS.home = function () {
 
 function marketItems() {
   var qq = ui.mq.toLowerCase();
-  var a = S.listings.filter(function (l) { return (ui.mcat === 'All' || l.category === ui.mcat) && (!qq || ((l.title || '') + ' ' + (l.details || '') + ' ' + (l.seller_name || '') + ' ' + (l.category || '')).toLowerCase().indexOf(qq) > -1); });
-  return a.length ? a.map(lcard).join('') : '<div class="empty">No listings found.<br>Tap <b>+ Sell</b> to add yours.</div>';
+  var a = S.listings.filter(function (l) {
+    var own = S.user && String(l.owner) === String(S.user.id);
+    if (ui.mtab === 'mine' ? !own : (l.status && l.status !== 'approved' && !own)) return false;
+    return (ui.mcat === 'All' || l.category === ui.mcat) && (!qq || ((l.title || '') + ' ' + (l.details || '') + ' ' + (l.seller_name || '') + ' ' + (l.category || '')).toLowerCase().indexOf(qq) > -1);
+  });
+  return a.length ? a.map(lcard).join('') : '<div class="empty">' + (ui.mtab === 'mine' ? 'You have not listed any products yet. Tap <b>+ Sell</b> to add your first item.' : 'No approved listings found. Try another category or search.') + '</div>';
 }
 SCREENS.market = function () {
-  return '<div class="sh"><h2>' + T('Market') + '</h2><button class="btn sm" data-a="sell">+ ' + T('Sell') + '</button></div><div class="pad"><div class="sbox">' + IC.search + '<input data-live="market" placeholder="Search listings" value="' + esc(ui.mq) + '"></div></div><div class="chips" id="mcats">' + chipsHtml(['All'].concat(LCAT), ui.mcat, 'mCat') + '</div><div class="pad" id="mlist">' + marketItems() + '</div>';
+  return '<div class="sh"><h2>' + T('Market') + '</h2><button class="btn sm" data-a="sell">+ ' + T('Sell') + '</button></div>'
+    + '<div class="tabs"><button class="tb' + (ui.mtab === 'shop' ? ' on' : '') + '" data-a="mTab" data-v="shop">Shop products</button><button class="tb' + (ui.mtab === 'mine' ? ' on' : '') + '" data-a="mTab" data-v="mine">My listings</button></div>'
+    + '<div class="pad"><div class="sbox">' + IC.search + '<input data-live="market" placeholder="Search products, sellers or categories" value="' + esc(ui.mq) + '"></div></div><div class="chips" id="mcats">' + chipsHtml(['All'].concat(LCAT), ui.mcat, 'mCat') + '</div><div class="pad" id="mlist">' + marketItems() + '</div>';
 };
 function businessItems() {
   var qtext = (ui.bq || '').toLowerCase();
@@ -2973,6 +2980,7 @@ msgSeller: function (el) {
 shareListing: function (el) { var l = by(S.listings, el.dataset.id); if (l) share('WANTOK PNG', l.title + ' - ' + (l.price || '')); },
 delListing: async function (el) { if (!confirm('Delete this listing?')) return; var r = await q(db.from('listings').delete().eq('id', el.dataset.id).select()); if (r.error || !(r.data || []).length) { toast('Could not delete'); return; } S.listings = S.listings.filter(function (l) { return String(l.id) !== String(el.dataset.id); }); back(); toast('Listing deleted'); },
 sell: function () { sellModal(); },
+mTab: function (el) { if (el.dataset.v === 'mine' && !S.user) { authModal('Sign in to manage your listings'); return; } ui.mtab = el.dataset.v; ui.mcat = 'All'; ui.mq = ''; render(true); },
 mCat: function (el) { ui.mcat = el.dataset.v; $('#mcats').innerHTML = chipsHtml(['All'].concat(LCAT), ui.mcat, 'mCat'); $('#mlist').innerHTML = marketItems(); },
 jCat: function (el) { ui.jcat = el.dataset.v; $('#jcats').innerHTML = chipsHtml(['All'].concat(JCAT), ui.jcat, 'jCat'); $('#jlist').innerHTML = jobItems(); },
 jTab: function (el) { ui.jtab = el.dataset.v; render(true); },
