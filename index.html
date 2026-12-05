@@ -1290,7 +1290,7 @@ function T(s) { return (P.lang === 'tp' && TP[s]) || s; }
 
 /* ---------- state ---------- */
 var S = { user: null, profile: null, posts: [], react: {}, ccount: {}, listings: [], saved: {}, jobs: [], applied: {}, stories: [], notices: [], services: [], businesses: [], products: [],
-  circles: [], ccounts: {}, mycircles: {}, talents: [], votes: {}, reports: [], msgs: [], cmsgs: {}, businessInbox: [], myBusinessEnquiries: [], businessDeptRecords: [], following: {}, savedPosts: {}, socialActivity: [], socialActivityAt: 0, socialActivityLoading: false, socialActivityError: '', loaded: false };
+  circles: [], ccounts: {}, mycircles: {}, talents: [], votes: {}, reports: [], msgs: [], marketEnquiries: [], cmsgs: {}, businessInbox: [], myBusinessEnquiries: [], businessDeptRecords: [], following: {}, savedPosts: {}, socialActivity: [], socialActivityAt: 0, socialActivityLoading: false, socialActivityError: '', loaded: false };
 var ui = { mq: '', mcat: 'All', mtab: 'shop', jq: '', jcat: 'All', jtab: 'find', bq: '', feed: 'png', auth: { tab: 'phone', step: 'enter', phone: '', mode: 'in' } };
 var stack = [{ n: 'home', p: {} }];
 var tmpFile = null, histOK = false, afterClose = false, pollT = null, booted = false;
@@ -1380,6 +1380,7 @@ async function loadTalents() {
 }
 async function loadReports() { S.reports = []; if (!S.user) return; var r = await q(db.from('reports').select('*').order('created_at', { ascending: false }).limit(100)); if (r.data) S.reports = r.data; }
 async function loadMsgs() { if (!S.user) { S.msgs = []; return; } var r = await q(db.from('messages').select('*').order('created_at', { ascending: true }).limit(500)); if (r.data) S.msgs = r.data; }
+async function loadMarketEnquiries() { S.marketEnquiries = []; if (!S.user) return; var r = await q(db.from('messages').select('id,sender,recipient,sender_name,recipient_name,body,created_at,read_at').eq('recipient', S.user.id).like('body', 'PRODUCT ENQUIRY%').order('created_at', { ascending: false }).limit(100)); if (r.data) S.marketEnquiries = r.data; }
 async function loadAll() {
   await Promise.all([loadFeed(), loadListings(), loadJobs(), loadStories(), loadNotices(), loadServices(), loadCircles(), loadTalents(), loadReports(), loadMsgs(), loadBusinessDeptRecords()]);
   S.loaded = true;
@@ -2130,10 +2131,25 @@ function marketItems() {
   });
   return a.length ? a.map(lcard).join('') : '<div class="empty">' + (ui.mtab === 'mine' ? 'You have not listed any products yet. Tap <b>+ Sell</b> to add your first item.' : 'No approved listings found. Try another category or search.') + '</div>';
 }
+function marketEnquiryItems() {
+  if (!S.user) return '<div class="empty">Sign in to manage customer enquiries.</div>';
+  var rows = S.marketEnquiries || [];
+  if (!rows.length) return '<div class="empty">No product enquiries have arrived yet. New customer enquiries sent to your listings will appear here.</div>';
+  return rows.map(function (m) {
+    var body = String(m.body || '').replace(/\\n/g, '\n');
+    function field(label) { var re = new RegExp('(?:^|\\n)' + label + ':\\s*([^\\n]*)', 'i'); var hit = body.match(re); return hit ? hit[1].trim() : ''; }
+    var product = field('Product') || 'Product enquiry', customer = field('Customer') || m.sender_name || 'Customer';
+    var price = field('Listed price'), qty = field('Quantity'), fulfilment = field('Fulfilment'), phone = field('Phone'), location = field('Delivery location'), message = field('Message');
+    return '<article class="card" style="padding:14px;margin:10px 0"><div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><div><b>🛍️ ' + esc(product) + '</b><div class="meta">From ' + esc(customer) + ' • ' + esc(ago(m.created_at)) + '</div></div><span class="pill">Customer enquiry</span></div>'
+      + '<div class="meta" style="margin-top:9px">' + (price ? 'Listed price: ' + esc(price) + ' • ' : '') + (qty ? 'Quantity: ' + esc(qty) + '<br>' : '') + (fulfilment ? esc(fulfilment) : '') + (location ? '<br>Delivery location: ' + esc(location) : '') + (phone ? '<br>Customer phone: ' + esc(phone) : '') + '</div>'
+      + (message ? '<p class="desc" style="margin:9px 0">' + esc(message) + '</p>' : '')
+      + '<button class="btn" style="width:100%;margin-top:8px" data-a="openChat" data-id="' + esc(m.sender) + '" data-name="' + esc(customer) + '">Reply to customer</button></article>';
+  }).join('');
+}
 SCREENS.market = function () {
   return '<div class="sh"><h2>' + T('Market') + '</h2><button class="btn sm" data-a="sell">+ ' + T('Sell') + '</button></div>'
-    + '<div class="tabs"><button class="tb' + (ui.mtab === 'shop' ? ' on' : '') + '" data-a="mTab" data-v="shop">Shop products</button><button class="tb' + (ui.mtab === 'mine' ? ' on' : '') + '" data-a="mTab" data-v="mine">My listings</button></div>'
-    + '<div class="pad"><div class="sbox">' + IC.search + '<input data-live="market" placeholder="Search products, sellers or categories" value="' + esc(ui.mq) + '"></div></div><div class="chips" id="mcats">' + chipsHtml(['All'].concat(LCAT), ui.mcat, 'mCat') + '</div><div class="pad" id="mlist">' + marketItems() + '</div>';
+    + '<div class="tabs"><button class="tb' + (ui.mtab === 'shop' ? ' on' : '') + '" data-a="mTab" data-v="shop">Shop products</button><button class="tb' + (ui.mtab === 'mine' ? ' on' : '') + '" data-a="mTab" data-v="mine">My listings</button><button class="tb' + (ui.mtab === 'enquiries' ? ' on' : '') + '" data-a="mTab" data-v="enquiries">Seller enquiries</button></div>'
+    + (ui.mtab === 'enquiries' ? '<div class="pad"><div class="sh"><h3>Customer enquiries</h3><button class="btn sm alt" data-a="refreshMarketEnquiries">Refresh</button></div>' + marketEnquiryItems() + '</div>' : '<div class="pad"><div class="sbox">' + IC.search + '<input data-live="market" placeholder="Search products, sellers or categories" value="' + esc(ui.mq) + '"></div></div><div class="chips" id="mcats">' + chipsHtml(['All'].concat(LCAT), ui.mcat, 'mCat') + '</div><div class="pad" id="mlist">' + marketItems() + '</div>');
 };
 function businessItems() {
   var qtext = (ui.bq || '').toLowerCase();
@@ -2995,7 +3011,8 @@ enquireListing: function (el) { var l = by(S.listings, el.dataset.id); if (l) li
 shareListing: function (el) { var l = by(S.listings, el.dataset.id); if (l) share('WANTOK PNG', l.title + ' - ' + (l.price || '')); },
 delListing: async function (el) { if (!confirm('Delete this listing?')) return; var r = await q(db.from('listings').delete().eq('id', el.dataset.id).select()); if (r.error || !(r.data || []).length) { toast('Could not delete'); return; } S.listings = S.listings.filter(function (l) { return String(l.id) !== String(el.dataset.id); }); back(); toast('Listing deleted'); },
 sell: function () { sellModal(); },
-mTab: function (el) { if (el.dataset.v === 'mine' && !S.user) { authModal('Sign in to manage your listings'); return; } ui.mtab = el.dataset.v; ui.mcat = 'All'; ui.mq = ''; render(true); },
+mTab: function (el) { if (el.dataset.v !== 'shop' && !S.user) { authModal('Sign in to manage your Market activity'); return; } ui.mtab = el.dataset.v; ui.mcat = 'All'; ui.mq = ''; if (ui.mtab === 'enquiries') loadMarketEnquiries().then(function () { if (stack[stack.length - 1].n === 'market' && ui.mtab === 'enquiries') render(true); }); render(true); },
+refreshMarketEnquiries: async function () { await loadMarketEnquiries(); render(true); toast('Seller enquiries refreshed.'); },
 mCat: function (el) { ui.mcat = el.dataset.v; $('#mcats').innerHTML = chipsHtml(['All'].concat(LCAT), ui.mcat, 'mCat'); $('#mlist').innerHTML = marketItems(); },
 jCat: function (el) { ui.jcat = el.dataset.v; $('#jcats').innerHTML = chipsHtml(['All'].concat(JCAT), ui.jcat, 'jCat'); $('#jlist').innerHTML = jobItems(); },
 jTab: function (el) { ui.jtab = el.dataset.v; render(true); },
