@@ -1379,7 +1379,7 @@ async function loadTalents() {
   (v.data || []).forEach(function (x) { var o = S.votes[x.talent_id] || (S.votes[x.talent_id] = { n: 0, mine: false }); o.n++; if (S.user && x.user_id === S.user.id) o.mine = true; });
 }
 async function loadReports() { S.reports = []; if (!S.user) return; var r = await q(db.from('reports').select('*').order('created_at', { ascending: false }).limit(100)); if (r.data) S.reports = r.data; }
-async function loadMsgs() { if (!S.user) { S.msgs = []; return; } var r = await q(db.from('messages').select('*').order('created_at', { ascending: true }).limit(500)); if (r.data) S.msgs = r.data; }
+async function loadMsgs() { if (!S.user) { S.msgs = []; return; } var r = await q(db.from('messages').select('*').order('created_at', { ascending: false }).limit(500)); if (r.data) S.msgs = r.data.slice().reverse(); }
 async function loadMarketEnquiries() { S.marketEnquiries = []; if (!S.user) return; var r = await q(db.from('messages').select('id,sender,recipient,sender_name,recipient_name,body,created_at,read_at').eq('recipient', S.user.id).like('body', 'PRODUCT ENQUIRY%').order('created_at', { ascending: false }).limit(100)); if (r.data) S.marketEnquiries = r.data; }
 async function loadAll() {
   await Promise.all([loadFeed(), loadListings(), loadJobs(), loadStories(), loadNotices(), loadServices(), loadCircles(), loadTalents(), loadReports(), loadMsgs(), loadBusinessDeptRecords()]);
@@ -3022,7 +3022,7 @@ apply: function (el) { var j = by(S.jobs, el.dataset.id); if (j) applyModal(j); 
 delJob: async function (el) { if (!confirm('Delete this job?')) return; var r = await q(db.from('jobs').delete().eq('id', el.dataset.id).select()); if (r.error || !(r.data || []).length) { toast('Could not delete'); return; } S.jobs = S.jobs.filter(function (j) { return String(j.id) !== String(el.dataset.id); }); closeModal(); render(true); toast('Job deleted'); },
 govGo: function (el) { var v = el.dataset.v; if (v === 'report') reportModal(); else if (v === 'feedback') feedbackModal(); else if (v === 'reports' && !S.user) { go('reports'); } else go(v); },
 office: function (el) { var d = DIR[Number(el.dataset.id)]; if (d) feedbackModal(d[0]); },
-openChat: function (el) { go('chat', { id: el.dataset.id, name: el.dataset.name, enquiryId: el.dataset.enquiry ? Number(el.dataset.enquiry) : null }); },
+openChat: async function (el) { await loadMsgs(); go('chat', { id: el.dataset.id, name: el.dataset.name, enquiryId: el.dataset.enquiry ? Number(el.dataset.enquiry) : null }); },
   openBizEnquiryChat: async function (el) {
     if (!S.user) { toast('Sign in to open this conversation.'); return; }
     var id=Number(el.dataset.id), e=by(S.businessInbox,id)||by(S.myBusinessEnquiries,id);
