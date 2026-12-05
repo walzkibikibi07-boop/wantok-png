@@ -1290,7 +1290,7 @@ function T(s) { return (P.lang === 'tp' && TP[s]) || s; }
 
 /* ---------- state ---------- */
 var S = { user: null, profile: null, posts: [], react: {}, ccount: {}, listings: [], saved: {}, jobs: [], applied: {}, stories: [], notices: [], services: [], businesses: [], products: [],
-  circles: [], ccounts: {}, mycircles: {}, talents: [], votes: {}, reports: [], msgs: [], cmsgs: {}, businessInbox: [], myBusinessEnquiries: [], businessDeptRecords: [], following: {}, savedPosts: {}, loaded: false };
+  circles: [], ccounts: {}, mycircles: {}, talents: [], votes: {}, reports: [], msgs: [], cmsgs: {}, businessInbox: [], myBusinessEnquiries: [], businessDeptRecords: [], following: {}, savedPosts: {}, socialActivity: [], socialActivityAt: 0, socialActivityLoading: false, socialActivityError: '', loaded: false };
 var ui = { mq: '', mcat: 'All', jq: '', jcat: 'All', jtab: 'find', bq: '', feed: 'png', auth: { tab: 'phone', step: 'enter', phone: '', mode: 'in' } };
 var stack = [{ n: 'home', p: {} }];
 var tmpFile = null, histOK = false, afterClose = false, pollT = null, booted = false;
@@ -2041,6 +2041,29 @@ var FEED_TABS = [['district', 'My District'], ['province', 'My Province'], ['png
 function scopeChips() { return FEED_TABS.map(function (s) { return '<button class="chip' + (ui.feed === s[0] ? ' on' : '') + '" data-a="feedScope" data-v="' + s[0] + '">' + T(s[1]) + '</button>'; }).join(''); }
 function repaintFeed() { var f = $('#feed'); if (f) f.innerHTML = feedHtml(); var s = $('#scopes'); if (s) s.innerHTML = scopeChips(); if (location.hash && location.hash.indexOf('#post-') === 0) { var targetId = decodeURIComponent(location.hash.slice(1)); setTimeout(function () { var target = document.getElementById(targetId); if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 120); } }
 
+async function loadSocialActivity() {
+  if (!S.user || S.socialActivityLoading) return;
+  S.socialActivityLoading = true; S.socialActivityError = '';
+  try {
+    var mine = await q(db.from('posts').select('id').eq('author', S.user.id).order('created_at', { ascending: false }).limit(100));
+    if (mine.error) throw mine.error;
+    var ids = (mine.data || []).map(function (p) { return p.id; });
+    var events = [];
+    if (ids.length) {
+      var rr = await q(db.from('post_reactions').select('post_id,user_id,reaction,created_at').in('post_id', ids).neq('user_id', S.user.id).order('created_at', { ascending: false }).limit(60));
+      if (!rr.error) (rr.data || []).forEach(function (x) { events.push({ type:'reaction', post_id:x.post_id, actor:'A WANTOK PNG member', reaction:x.reaction, created_at:x.created_at }); });
+      var cr = await q(db.from('post_comments').select('post_id,user_id,author_name,body,created_at').in('post_id', ids).neq('user_id', S.user.id).order('created_at', { ascending: false }).limit(60));
+      if (!cr.error) (cr.data || []).forEach(function (x) { events.push({ type:'comment', post_id:x.post_id, actor:x.author_name || 'A WANTOK PNG member', body:x.body, created_at:x.created_at }); });
+    }
+    var fr = await q(db.from('user_follows').select('follower_id').eq('followed_id', S.user.id).limit(60));
+    if (!fr.error) (fr.data || []).forEach(function (x) { events.push({ type:'follow', actor:'A new member', created_at:new Date().toISOString() }); });
+    events.sort(function (a,b) { return tsOf(b.created_at) - tsOf(a.created_at); });
+    S.socialActivity = events.slice(0, 60);
+    S.socialActivityAt = Date.now();
+    if (!ids.length && fr.error) S.socialActivityError = fr.error.message;
+  } catch (e) { S.socialActivityError = (e && e.message) || 'Please try again.'; }
+  finally { S.socialActivityLoading = false; }
+}
 /* ---------- screens ---------- */
 var SCREENS = {};
 SCREENS.home = function () {
@@ -2383,10 +2406,24 @@ SCREENS.profile = function () {
   return sub(T('Profile')) + '<div class="pad"><div class="pcard">' + av(myName(), '#f5b800', 64) + '<div><b>' + esc(myName()) + '</b><small>' + esc([pr.district, pr.province].filter(Boolean).join(', ') || 'Add your district and province') + '</small></div></div><button class="btn" data-a="editProfile">Edit Profile</button></div>';
 };
 SCREENS.notes = function () {
-  var seen = P.notesSeen, me = myId(), um = unreadMsgs();
+  var seen = P.notesSeen, um = unreadMsgs();
+  if (S.user && !S.socialActivityLoading && (!S.socialActivityAt || Date.now() - S.socialActivityAt > 60000)) {
+    loadSocialActivity().then(function () { if (stack[stack.length - 1].n === 'notes') render(true); });
+  }
   setTimeout(function () { P.notesSeen = Date.now(); saveP(); renderTabs(); }, 800);
   var items = [];
   if (um) items.push('<div class="ncard unread" data-a="tab" data-v="messages"><p>You have ' + um + ' unread message' + (um > 1 ? 's' : '') + '.</p><small>Tap to open Messages</small></div>');
+  if (S.user) {
+    items.push('<div class="activity-head"><div><b>Social activity</b><small>New reactions, comments and followers</small></div><button class="chip" data-a="refreshActivity">↻ Refresh</button></div>');
+    if (S.socialActivityLoading) items.push('<div class="empty">Checking your social activity…</div>');
+    S.socialActivity.forEach(function (x) {
+      var icon = x.type === 'reaction' ? (x.reaction === 'love' ? '❤️' : x.reaction === 'haha' ? '😂' : x.reaction === 'wow' ? '😮' : x.reaction === 'sad' ? '😢' : x.reaction === 'support' ? '🙏' : x.reaction === 'angry' ? '😡' : x.reaction === 'frustrated' ? '😤' : '👍') : x.type === 'comment' ? '💬' : '👤';
+      var verb = x.type === 'reaction' ? 'reacted to your post' : x.type === 'comment' ? 'commented on your post' : 'started following you';
+      items.push('<button class="ncard activity-card" data-a="openActivityPost" data-id="' + esc(x.post_id || '') + '"><span class="activity-icon">' + icon + '</span><span class="activity-copy"><b>' + esc(x.actor || 'A WANTOK PNG member') + '</b> ' + verb + (x.type === 'comment' && x.body ? '<p>' + esc(x.body) + '</p>' : '') + '<small>' + ago(x.created_at) + ' ago' + (x.post_id ? ' • Tap to view post' : '') + '</small></span></button>');
+    });
+    if (!S.socialActivityLoading && !S.socialActivity.length && !S.socialActivityError) items.push('<div class="empty">No social activity yet. When someone reacts, comments or follows you, it will appear here.</div>');
+    if (S.socialActivityError) items.push('<div class="ncard"><p>Social activity could not be loaded.</p><small>' + esc(S.socialActivityError) + '</small></div>');
+  } else items.push('<div class="ncard"><p>Sign in to see reactions, comments and new followers.</p><button class="btn sm" data-a="signin">Sign in</button></div>');
   S.notices.slice(0, 15).forEach(function (n) { items.push('<div class="ncard' + (tsOf(n.created_at) > seen ? ' unread' : '') + '"><b>' + esc(n.title) + '</b><p>' + esc(n.body) + '</p><small>' + ago(n.created_at) + ' ago</small></div>'); });
   S.reports.slice(0, 5).forEach(function (r) { items.push('<div class="ncard"><p>Your report ' + esc(r.ref || '') + ' is <b>' + esc(r.status) + '</b>.</p><small>' + ago(r.created_at) + ' ago</small></div>'); });
   return sub(T('Notifications')) + '<div class="pad">' + (items.length ? items.join('') : '<div class="empty">No notifications.</div>') + '</div>';
@@ -2808,6 +2845,8 @@ signout: async function () { await db.auth.signOut(); S.user = null; await after
 growBusiness: async function () { var r = await db.from('revenue_plans').select('*').eq('is_active', true).order('sort_order'); if (r.error) { toast('Could not load business plans: ' + r.error.message); return; } REVENUE_PUBLIC_PLANS = r.data || []; go('grow'); },
 requestRevenue: function (el) { if (!S.user) { toast('Please sign in to send a business enquiry.'); A.signin(); return; } var p = REVENUE_PUBLIC_PLANS.filter(function(x){return x.id===el.dataset.id;})[0]; if (!p) { toast('This plan is not available. Refresh and try again.'); return; } sheet('Enquire: ' + p.name, '<form data-form="revenueEnquiry"><input type="hidden" name="plan_id" value="' + esc(p.id) + '"><div class="field"><label class="l">Business or organisation name</label><input name="business_name" required maxlength="140" placeholder="Your business name"></div><div class="field"><label class="l">Phone or email</label><input name="contact" required maxlength="120" placeholder="How can we contact you?"></div><div class="field"><label class="l">Additional details</label><textarea name="message" maxlength="1200" rows="3" placeholder="Tell us what you want to promote"></textarea></div><p class="note">No payment is taken by sending this enquiry.</p><button class="btn">Send enquiry</button></form>'); },
 revenueCentre: async function () { if (!S.user) { A.signin(); return; } if (!await loadRevenueAccess()) { toast('Administrator access is required.'); return; } try { await loadRevenueData(); go('revenue'); } catch (e) { toast('Revenue data could not load: ' + (e.message || 'Please try again.')); } },
+refreshActivity: async function () { S.socialActivityAt = 0; await loadSocialActivity(); render(true); toast('Social activity refreshed'); },
+openActivityPost: function (el) { var id = el.dataset.id; if (!id) { toast('This follower update has no post attached.'); return; } postFullView(id); },
 revenueRefresh: async function () { try { await loadRevenueData(); render(true); toast('Revenue data refreshed'); } catch (e) { toast('Refresh failed: ' + (e.message || 'Please try again.')); } },
 setEnquiryStatus: async function (el) { if (!REVENUE_ADMIN) { toast('Administrator access is required.'); return; } var r = await db.from('revenue_enquiries').update({status:el.dataset.v,updated_at:new Date().toISOString()}).eq('id',el.dataset.id).select().single(); if (r.error) { toast('Could not update enquiry: ' + r.error.message); return; } await loadRevenueData(); render(true); toast('Enquiry updated'); },
 profileBtn: function () { if (S.user) go('profile'); else A.signin(); },
