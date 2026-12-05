@@ -2429,7 +2429,11 @@ SCREENS.notes = function () {
     S.socialActivity.forEach(function (x) {
       var icon = x.type === 'reaction' ? (x.reaction === 'love' ? '❤️' : x.reaction === 'haha' ? '😂' : x.reaction === 'wow' ? '😮' : x.reaction === 'sad' ? '😢' : x.reaction === 'support' ? '🙏' : x.reaction === 'angry' ? '😡' : x.reaction === 'frustrated' ? '😤' : '👍') : x.type === 'comment' ? '💬' : '👤';
       var verb = x.type === 'reaction' ? 'reacted to your post' : x.type === 'comment' ? 'commented on your post' : 'started following you';
-      items.push('<button class="ncard activity-card" data-a="openActivityPost" data-id="' + esc(x.post_id || '') + '"><span class="activity-icon">' + icon + '</span><span class="activity-copy"><b>' + esc(x.actor || 'A WANTOK PNG member') + '</b> ' + verb + (x.type === 'comment' && x.body ? '<p>' + esc(x.body) + '</p>' : '') + '<small>' + ago(x.created_at) + ' ago' + (x.post_id ? ' • Tap to view post' : '') + '</small></span></button>');
+      if (x.type === 'follow') {
+        items.push('<div class="ncard activity-card"><span class="activity-icon">👤</span><span class="activity-copy"><b>' + esc(x.actor || 'A WANTOK PNG member') + '</b> started following you<small>' + ago(x.created_at) + ' ago</small><button class="post-follow" data-a="toggleFollow" data-id="' + esc(x.actor_id || '') + '" ' + (!x.actor_id || x.actor_id === S.user.id ? 'disabled' : '') + '>' + (x.actor_id && S.following[x.actor_id] ? 'Following' : '＋ Follow back') + '</button></span></div>');
+      } else {
+        items.push('<button class="ncard activity-card" data-a="openActivityPost" data-id="' + esc(x.post_id || '') + '"><span class="activity-icon">' + icon + '</span><span class="activity-copy"><b>' + esc(x.actor || 'A WANTOK PNG member') + '</b> ' + verb + (x.type === 'comment' && x.body ? '<p>' + esc(x.body) + '</p>' : '') + '<small>' + ago(x.created_at) + ' ago • Tap to view post</small></span></button>');
+      }
     });
     if (!S.socialActivityLoading && !S.socialActivity.length && !S.socialActivityError) items.push('<div class="empty">No social activity yet. When someone reacts, comments or follows you, it will appear here.</div>');
     if (S.socialActivityError) items.push('<div class="ncard"><p>Social activity could not be loaded.</p><small>' + esc(S.socialActivityError) + '</small></div>');
