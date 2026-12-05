@@ -144,3 +144,61 @@ nav button.active{color:var(--gold)}
   html{scroll-behavior:auto}
   .tile{transition:none}
 }
+
+
+/* National home dashboard additions */
+.hub-welcome{
+  margin:0 13px 14px;
+  padding:18px 18px 17px;
+  border-radius:20px;
+  background:linear-gradient(135deg,#fff 0%,#f4f7fc 100%);
+  border:1px solid #e3eaf3;
+  box-shadow:var(--shadow-soft);
+}
+.hub-kicker{
+  color:var(--green);
+  font-size:10px;
+  font-weight:900;
+  letter-spacing:1.25px;
+  line-height:1.4;
+  margin-bottom:8px;
+}
+.hub-welcome h2{
+  color:var(--navy);
+  font-size:22px;
+  line-height:1.16;
+  letter-spacing:-.7px;
+  margin:0 0 7px;
+}
+.hub-welcome p{
+  color:#536174;
+  font-size:13px;
+  line-height:1.55;
+  margin:0 0 13px;
+}
+.hub-social-link{
+  display:inline-flex;
+  align-items:center;
+  gap:9px;
+  color:#fff;
+  background:var(--navy);
+  border-radius:999px;
+  padding:10px 14px;
+  font-size:12px;
+  font-weight:800;
+  text-decoration:none;
+}
+.hub-social-link span{color:var(--gold);font-size:16px}
+#feed{scroll-margin-top:16px}
+#feed:target{animation:wantokFeedFocus .8s ease}
+@keyframes wantokFeedFocus{
+  0%{outline:3px solid rgba(252,209,22,.75);outline-offset:3px}
+  100%{outline:0 solid transparent;outline-offset:0}
+}
+.tile h3{max-width:100%;font-size:clamp(15px,4vw,19px);line-height:1.1}
+.tile p{max-width:95%;font-weight:600}
+@media(max-width:380px){
+  .hub-welcome{padding:15px;margin-left:10px;margin-right:10px}
+  .hub-welcome h2{font-size:20px}
+  .hub-social-link{font-size:11px}
+}
