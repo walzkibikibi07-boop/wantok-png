@@ -202,3 +202,93 @@ nav button.active{color:var(--gold)}
   .hub-welcome h2{font-size:20px}
   .hub-social-link{font-size:11px}
 }
+
+
+/* WANTOK SOCIAL CONNECT — mobile-first feed refinement */
+#feed{
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+  padding:0 12px 24px;
+}
+#feed .post{
+  border:1px solid #e7edf4;
+  border-radius:20px;
+  box-shadow:0 5px 18px rgba(12,31,55,.075);
+  overflow:hidden;
+  scroll-margin-top:18px;
+  transition:box-shadow .18s ease,transform .18s ease;
+}
+#feed .post:active{transform:scale(.997)}
+#feed .post-h{padding:14px 13px 10px;gap:10px}
+#feed .post-h>div{min-width:0;flex:1}
+#feed .post-h b{
+  color:#15263c;
+  font-size:14px;
+  line-height:1.25;
+  overflow-wrap:anywhere;
+}
+#feed .post-h small{display:block;margin-top:3px;color:#748196;font-size:11px}
+#feed .post p{
+  color:#26364a;
+  font-size:15px;
+  line-height:1.55;
+  padding:2px 14px 13px;
+  overflow-wrap:anywhere;
+}
+#feed .post .media{
+  width:100%;
+  height:auto;
+  max-height:430px;
+  min-height:0;
+  object-fit:cover;
+  background:#eef2f6;
+}
+#feed .post video.media{object-fit:contain;background:#101820}
+#feed .post-stats{
+  padding:11px 14px 7px;
+  color:#718096;
+  font-size:12px;
+}
+#feed .post-acts{
+  margin:4px 10px 0;
+  padding:5px 2px 8px;
+  border-top:1px solid #edf1f5;
+  gap:4px;
+}
+#feed .post-acts>button{
+  min-height:42px;
+  justify-content:center;
+  flex:1;
+  border-radius:11px;
+  font-size:12px;
+}
+#feed .post-follow{
+  flex:0 0 auto;
+  min-height:34px;
+  margin-left:auto!important;
+}
+.stories{
+  gap:13px;
+  padding:10px 13px 13px;
+  overflow-x:auto;
+  overscroll-behavior-x:contain;
+  scrollbar-width:none;
+}
+.stories::-webkit-scrollbar{display:none}
+.story{min-width:68px}
+.story .ring{box-shadow:0 0 0 2px #fff,0 0 0 4px #d5a51b}
+.story .ring.seen{box-shadow:0 0 0 2px #fff,0 0 0 4px #cbd3dd}
+.post-full-media{border-radius:12px}
+.post-full-back button{min-height:42px}
+.post-full-acts>button{min-height:44px}
+@media(max-width:380px){
+  #feed{padding-left:9px;padding-right:9px;gap:11px}
+  #feed .post{border-radius:17px}
+  #feed .post-h{padding:12px 10px 9px}
+  #feed .post-acts>button{font-size:11px;padding-left:5px;padding-right:5px}
+  #feed .post-follow{padding:5px 8px!important;font-size:11px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  #feed .post{transition:none}
+}
