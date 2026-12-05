@@ -2179,7 +2179,7 @@ SCREENS.listing = function (p) {
   var l = by(S.listings, p.id); if (!l) return notFound();
   var mine = S.user && l.owner === S.user.id, sv = !!S.saved[l.id];
   return sub(l.title) + '<div class="pad">' + pic(l, true) + '<div class="dh"><h2>' + esc(l.title) + '</h2><em class="big">' + esc(l.price || 'Ask') + '</em></div><p class="meta">' + esc(l.category || 'Other') + ' • ' + esc(l.district || l.province || 'PNG') + ' • ' + ago(l.created_at) + '</p><p class="desc">' + esc(l.details || 'No details given.') + '</p><div class="seller">' + av(l.seller_name, null, 42) + '<div><b>' + esc(l.seller_name || 'Seller') + '</b><small>Seller</small></div></div>'
-  + '<div class="row2">' + (mine ? '' : '<button class="btn" data-a="msgSeller" data-id="' + l.id + '">Message Seller</button>') + '<button class="btn alt" data-a="saveListing" data-id="' + l.id + '">' + (sv ? 'Saved ✓' : 'Save') + '</button></div>'
+  + '<div class="row2">' + (mine ? '' : '<button class="btn" data-a="enquireListing" data-id="' + l.id + '">Send product enquiry</button>') + '<button class="btn alt" data-a="saveListing" data-id="' + l.id + '">' + (sv ? 'Saved ✓' : 'Save') + '</button></div>'
   + '<div class="row2"><button class="btn alt" data-a="shareListing" data-id="' + l.id + '">Share</button>' + (mine ? '<button class="btn alt danger" data-a="delListing" data-id="' + l.id + '">Delete</button>' : '') + '</div></div>';
 };
 
@@ -2514,6 +2514,20 @@ function newPostModal(kind) {
     + '<button class="btn" style="width:100%;min-height:52px;border:0;border-radius:15px;background:linear-gradient(100deg,#d62828,#f08a00);box-shadow:0 7px 18px rgba(214,40,40,.22);font-size:16px;font-weight:900">🚀 Publish Post</button>'
     + '</form>';
   sheet('WANTOK PNG • FLASH POST STUDIO', body);
+}
+function listingEnquiryModal(l) {
+  if (needLogin('Sign in to enquire about a product')) return;
+  if (!l || !l.owner || String(l.owner) === String(S.user.id)) { toast('You cannot enquire about your own listing.'); return; }
+  var body = '<div class="gnote">Send the seller your questions about availability, quantity and collection or delivery. No payment is taken through this enquiry.</div>'
+    + '<form data-form="listingEnquiry" data-listing="' + esc(l.id) + '">'
+    + '<div class="field"><label class="l">Your name</label><input name="customer_name" required maxlength="100" value="' + esc(myName()) + '"></div>'
+    + '<div class="field"><label class="l">Phone number</label><input name="customer_phone" required inputmode="tel" maxlength="30" placeholder="Your contact number"></div>'
+    + '<div class="field"><label class="l">Quantity</label><input name="quantity" type="number" min="1" max="100000" step="1" value="1" required></div>'
+    + '<div class="field"><label class="l">Collection or delivery</label><select name="fulfilment"><option value="pickup">Collection / pickup</option><option value="delivery">Request delivery</option></select></div>'
+    + '<div class="field"><label class="l">Delivery location (if needed)</label><input name="delivery_address" maxlength="250" placeholder="Village, suburb, town or district"></div>'
+    + '<div class="field"><label class="l">Message to seller</label><textarea name="message" required maxlength="800" rows="4" placeholder="Is this item available? Can you deliver? Please tell me more..."></textarea></div>'
+    + '<button class="btn">Send product enquiry</button></form>';
+  sheet('Enquire about ' + l.title, body);
 }
 function sellModal() {
   if (needLogin('Sign in to sell')) return;
@@ -2977,6 +2991,7 @@ msgSeller: function (el) {
   if (l.owner === S.user.id) { toast('This is your own listing'); return; }
   go('chat', { id: l.owner, name: l.seller_name || 'Seller' });
 },
+enquireListing: function (el) { var l = by(S.listings, el.dataset.id); if (l) listingEnquiryModal(l); },
 shareListing: function (el) { var l = by(S.listings, el.dataset.id); if (l) share('WANTOK PNG', l.title + ' - ' + (l.price || '')); },
 delListing: async function (el) { if (!confirm('Delete this listing?')) return; var r = await q(db.from('listings').delete().eq('id', el.dataset.id).select()); if (r.error || !(r.data || []).length) { toast('Could not delete'); return; } S.listings = S.listings.filter(function (l) { return String(l.id) !== String(el.dataset.id); }); back(); toast('Listing deleted'); },
 sell: function () { sellModal(); },
@@ -3234,6 +3249,18 @@ post: async function (f) {
   var r = await q(db.from('posts').insert(row).select().single());
   if (r.error) { toast('Post not published: ' + r.error.message); console.error('WANTOK PNG post insert failed', r.error); return; }
   S.posts.unshift(r.data); ui.feed = 'png'; closeModal(); tab('home'); toast('Posted!');
+},
+listingEnquiry: async function (f) {
+  if (!S.user) { toast('Sign in first.'); return; }
+  var l = by(S.listings, f.dataset.listing), qty = Number(val(f, 'quantity'));
+  var name = val(f, 'customer_name').trim(), phone = val(f, 'customer_phone').trim(), message = val(f, 'message').trim();
+  var fulfilment = val(f, 'fulfilment'), address = val(f, 'delivery_address').trim();
+  if (!l || !l.owner || String(l.owner) === String(S.user.id)) { toast('This seller listing is not available for enquiry.'); return; }
+  if (!name || !phone || !message || !Number.isInteger(qty) || qty < 1 || qty > 100000 || (fulfilment === 'delivery' && !address)) { toast('Please check your name, phone, quantity, message and delivery location.'); return; }
+  var body = 'PRODUCT ENQUIRY\\nProduct: ' + l.title + '\\nListed price: ' + (l.price || 'Ask seller') + '\\nQuantity: ' + qty + '\\nFulfilment: ' + (fulfilment === 'delivery' ? 'Delivery requested' : 'Collection / pickup') + (address ? '\\nDelivery location: ' + address : '') + '\\nCustomer: ' + name + '\\nPhone: ' + phone + '\\nMessage: ' + message;
+  var r = await q(db.from('messages').insert({ recipient: l.owner, recipient_name: l.seller_name || 'Seller', sender_name: myName(), body: body }).select().single());
+  if (r.error) { toast('Could not send enquiry: ' + r.error.message); return; }
+  S.msgs.push(r.data); closeModal(); go('chat', { id: l.owner, name: l.seller_name || 'Seller' }); toast('Product enquiry sent to the seller.');
 },
 listing: async function (f) {
   var t = val(f, 'title'); if (!t) return;
