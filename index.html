@@ -2059,6 +2059,11 @@ async function loadSocialActivity() {
     if (!fr.error) (fr.data || []).forEach(function (x) { actorIds.push(x.follower_id); events.push({ type:'follow', actor_id:x.follower_id, created_at:x.created_at || new Date().toISOString() }); });
     var uniqueActors = Array.from(new Set(actorIds.filter(Boolean)));
     if (uniqueActors.length) {
+      var ownFollows = await q(db.from('user_follows').select('followed_id').eq('follower_id', S.user.id).in('followed_id', uniqueActors));
+      if (!ownFollows.error) {
+        uniqueActors.forEach(function (id) { delete S.following[id]; });
+        (ownFollows.data || []).forEach(function (x) { S.following[x.followed_id] = true; });
+      }
       var profiles = await q(db.from('profiles').select('user_id,full_name').in('user_id', uniqueActors));
       if (!profiles.error) {
         var names = {};
