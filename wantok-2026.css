@@ -292,3 +292,28 @@ nav button.active{color:var(--gold)}
 @media(prefers-reduced-motion:reduce){
   #feed .post{transition:none}
 }
+
+
+/* Social activity centre */
+.activity-head{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:13px 14px;margin:0 0 9px;border-radius:15px;
+  background:#f1f5fa;border:1px solid #e2e9f1;
+}
+.activity-head>div{display:grid;gap:3px}
+.activity-head b{color:#142b47;font-size:14px}
+.activity-head small{color:#718096;font-size:11px}
+.activity-card{
+  width:100%;display:flex;align-items:flex-start;gap:11px;text-align:left;
+  padding:13px!important;margin:0 0 9px;border:1px solid #e7edf4;
+  border-radius:15px;background:#fff;box-shadow:0 3px 12px rgba(12,31,55,.045);
+  color:#26364a;cursor:pointer;
+}
+.activity-icon{
+  flex:0 0 38px;width:38px;height:38px;border-radius:50%;
+  display:grid;place-items:center;background:#f1f5fa;font-size:19px;
+}
+.activity-copy{min-width:0;display:block;font-size:13px;line-height:1.45}
+.activity-copy b{color:#142b47}
+.activity-copy p{margin:5px 0 2px;color:#536174;overflow-wrap:anywhere}
+.activity-copy small{display:block;margin-top:5px;color:#8290a2;font-size:11px}
