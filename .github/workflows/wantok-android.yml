@@ -26,6 +26,12 @@ jobs:
         with:
           gradle-version: 8.9
 
+      - name: Validate Phase 1 assets
+        run: |
+          node --check wantok-phase1.js
+          node --check sw.js
+          python -m json.tool manifest.webmanifest > /dev/null
+
       - name: Build debug APK
         run: gradle assembleDebug --no-daemon
 
