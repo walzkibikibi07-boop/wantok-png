@@ -2723,7 +2723,7 @@ function productModal(preselect) {
   if (needLogin('Sign in to add products')) return;
   var mine = S.businesses.filter(function (b) { return S.user && b.owner === S.user.id; });
   if (!mine.length) { toast('Register your business first. You can add products after submitting the business registration.'); bizModal(); return; }
-  sheet('Add a product to your business', '<form data-form="product"><div class="field"><label class="l">Your business *</label><select name="business_id" required>'+mine.map(function (b) { return '<option value="'+b.id+'"'+(String(preselect)===String(b.id)?' selected':'')+'>'+esc(b.trading_name || b.name)+' ('+esc(b.status)+')</option>'; }).join('')+'</select></div><div class="field"><label class="l">Product name *</label><input name="name" required maxlength="150"></div><div class="field"><label class="l">Description</label><textarea name="description" rows="3" maxlength="1000"></textarea></div><div class="field"><label class="l">Price (PNG Kina)</label><input name="price_kina" type="number" min="0" step="0.01"></div><div class="field"><label class="l">Unit</label><input name="unit" placeholder="each, kg, bag, carton"></div><div class="field"><label class="l">Product photo URL (optional)</label><input name="photo_url" type="url"></div><div class="field"><label><input type="checkbox" name="in_stock" checked style="width:auto;margin-right:8px">Available in stock</label></div><button class="btn" type="submit">SAVE PRODUCT</button></form>');
+  sheet('Add a product to your business', '<form data-form="product"><div class="field"><label class="l">Your business *</label><select name="business_id" required>'+mine.map(function (b) { return '<option value="'+b.id+'"'+(String(preselect)===String(b.id)?' selected':'')+'>'+esc(b.trading_name || b.name)+' ('+esc(b.status)+')</option>'; }).join('')+'</select></div><div class="field"><label class="l">Product name *</label><input name="name" required maxlength="150"></div><div class="field"><label class="l">Description</label><textarea name="description" rows="3" maxlength="1000"></textarea></div><div class="field"><label class="l">Price (PNG Kina)</label><input name="price_kina" type="number" min="0" step="0.01"></div><div class="field"><label class="l">Unit</label><input name="unit" placeholder="each, kg, bag, carton"></div><div class="field"><label class="l">Product photo (optional)</label><label class="pick">📷 Choose product photo<input type="file" accept="image/jpeg,image/png,image/webp,image/*" data-photo hidden></label><div class="pv"></div><small class="note">Choose a clear photo from your phone. JPG, PNG or WebP.</small></div><div class="field"><label><input type="checkbox" name="in_stock" checked style="width:auto;margin-right:8px">Available in stock</label></div><button class="btn" type="submit">SAVE PRODUCT</button></form>');
 }
 function businessEnquiryItems() {
   if (!S.user) return '<div class="empty">Sign in as a business owner to manage customer orders.</div>';
@@ -3472,15 +3472,21 @@ businessEnquiry: async function (f) {
    var biz=by(S.businesses,businessId), firstMessage=null;
    if(biz&&biz.owner){var mr=await q(db.from('messages').insert({recipient:biz.owner,recipient_name:biz.trading_name||biz.name,sender_name:myName(),body:'Business enquiry #'+r.data.id+': '+row.message,business_enquiry_id:r.data.id}).select().single()); if(!mr.error&&mr.data){firstMessage=mr.data;S.msgs.push(mr.data);}else{console.warn('Enquiry saved but linked chat message was not sent:',mr.error&&mr.error.message);}}
    closeModal(); await loadBusinessEnquiries();
-   if(firstMessage){go('chat',{id:biz.owner,name:biz.trading_name||biz.name,enquiryId:r.data.id});toast('Enquiry sent. Your business conversation is now open.');}
-   else{toast('Enquiry saved. Open Business Connect to message the business.');if(stack[stack.length-1].n==='business')render(true);}
- },
- product: async function (f) {
+   if(firstMessage){go('chat',{id:biz.owner,name:biz.trading_name||biz.name,enquiryId:r.data.id}); product: async function (f) {
   if (!S.user) { toast('Sign in first.'); return; }
   var price = val(f, 'price_kina');
-  var row = { business_id: Number(val(f, 'business_id')), name: val(f, 'name'), description: val(f, 'description') || null, price_kina: price === '' ? null : Number(price), unit: val(f, 'unit') || null, photo_url: val(f, 'photo_url') || null, in_stock: !!(f.elements.in_stock && f.elements.in_stock.checked) };
-  if (!row.business_id || !row.name || (row.price_kina !== null && (!Number.isFinite(row.price_kina) || row.price_kina < 0))) { toast('Check the product details and price.'); return; }
+  var row = { business_id: Number(val(f, 'business_id')), name: val(f, 'name').trim(), description: val(f, 'description') || null, price_kina: price === '' ? null : Number(price), unit: val(f, 'unit') || null, photo_url: null, in_stock: !!(f.elements.in_stock && f.elements.in_stock.checked) };
+  var ownsBusiness = S.businesses.some(function (b) { return String(b.id) === String(row.business_id) && String(b.owner) === String(S.user.id); });
+  if (!row.business_id || !ownsBusiness || !row.name || (row.price_kina !== null && (!Number.isFinite(row.price_kina) || row.price_kina < 0))) { toast('Check the business, product name and price.'); return; }
+  if (tmpFile) {
+    try { toast('Uploading product photo, please wait...'); row.photo_url = await uploadPhoto(tmpFile, { allowOriginalOnDecodeError: true }); }
+    catch (e) { toast('Product photo upload failed: ' + ((e && e.message) || 'Please try again.')); return; }
+  }
   var r = await q(db.from('products').insert(row).select().single());
+  if (r.error) { toast('Could not save product: ' + r.error.message); return; }
+  S.products.unshift(r.data); tmpFile = null; closeModal(); render(true); toast('Product added to your business catalogue.');
+ },
+ingle());
   if (r.error) { toast('Could not save product: ' + r.error.message); return; }
   S.products.unshift(r.data); closeModal(); render(true); toast('Product added to your business catalogue.');
 },
