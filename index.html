@@ -890,6 +890,26 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 }
 </style>
   <link rel="stylesheet" href="wantok-2026.css?v=2026-12-06">
+<style id="gov-professional-layout">
+#government-connect{background:#f3f6fa;color:#172b40}#government-connect .gov-container{max-width:1280px}
+#government-connect .gov-hero{min-height:330px;border-radius:18px;background-image:linear-gradient(90deg,rgba(7,25,45,.94),rgba(7,25,45,.35)),url("https://images.unsplash.com/photo-1529107386315-e1a2ed48a620?auto=format&fit=crop&w=1800&q=85");background-position:center 42%}
+#government-connect .gov-hero-content{max-width:780px;padding:38px}
+#government-connect .gov-heading{margin:34px 0 17px;padding-left:15px;border-left:4px solid #d6aa3b}
+#government-connect .gov-heading h2{font-size:clamp(21px,2.4vw,28px);letter-spacing:-.35px;color:#142d46;margin:0 0 7px}#government-connect .gov-heading p{max-width:850px;font-size:14px;margin:0;color:#607185}
+#government-connect .gov-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:14px}
+#government-connect .gov-card{display:flex;flex-direction:column;min-height:210px;padding:19px;border-radius:13px;border:1px solid #dce4ec;box-shadow:0 3px 12px rgba(18,42,67,.045);transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+#government-connect .gov-card:hover{transform:translateY(-3px);border-color:#c5d2df;box-shadow:0 9px 22px rgba(18,42,67,.09)}
+#government-connect .gov-icon{width:42px;height:42px;display:grid;place-items:center;border-radius:11px;background:#edf3f8;font-size:23px;margin:0 0 13px}
+#government-connect .gov-card h3{font-size:15px;line-height:1.35;color:#193c5c;margin:0 0 8px}#government-connect .gov-card p{font-size:12.5px;line-height:1.55;color:#657589;margin:0 0 14px}
+#government-connect .gov-card a{margin-top:auto;display:inline-flex;align-items:center;gap:6px;font-size:12px;color:#145b83;font-weight:700;padding-top:10px;border-top:1px solid #edf1f5}
+.gov-directory-tools{margin:18px 0 8px;padding:14px;background:#fff;border:1px solid #dfe6ed;border-radius:13px;box-shadow:0 3px 12px rgba(18,42,67,.04)}
+.gov-directory-search{display:flex;align-items:center;gap:10px;background:#f6f8fb;border:1px solid #dbe3eb;border-radius:10px;padding:0 13px;min-height:46px}.gov-directory-search span{font-size:25px;color:#65798d;line-height:1}
+.gov-directory-search input{width:100%;min-width:0;border:0;outline:0;background:transparent;padding:12px 0;font-size:14px;color:#18344e}
+.gov-directory-nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.gov-directory-nav a{display:inline-flex;text-decoration:none;border:1px solid #dce4ec;background:#fff;color:#244b6b;padding:8px 11px;border-radius:20px;font-size:11px;font-weight:700}.gov-directory-nav a:hover{background:#edf4f9;border-color:#b9cbd9}
+#government-connect .gov-official-grid .gov-card[hidden]{display:none!important}
+@media(max-width:650px){#government-connect .gov-hero-content{padding:24px 19px}#government-connect .gov-hero{min-height:380px}#government-connect .gov-grid{grid-template-columns:1fr 1fr;gap:9px}#government-connect .gov-card{padding:13px;min-height:205px}#government-connect .gov-card h3{font-size:13px}#government-connect .gov-card p{font-size:11px}#government-connect .gov-icon{width:36px;height:36px;font-size:20px}}
+@media(max-width:390px){#government-connect .gov-grid{grid-template-columns:1fr}}
+</style>
 </head>
 <body>
 
@@ -965,8 +985,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 
     <!-- OFFICIAL PNG GOVERNMENT DIRECTORY -->
     <div class="gov-heading" id="gov-official-directory">
-        <h2>Official PNG Government Directory</h2>
-        <p>Direct links to official national departments, government institutions and public information services. Links open in a new browser tab.</p>
+        <h2>National Government Directory</h2>
+        <p>A structured gateway to Papua New Guinea national leadership, government departments, statutory authorities and public institutions.</p>
+        <div class="gov-directory-tools"><label class="gov-directory-search"><span>⌕</span><input id="gov-directory-search" type="search" placeholder="Search departments, agencies or services..." aria-label="Search national government directory"></label><nav class="gov-directory-nav" aria-label="Government directory sections"><a href="#gov-official-directory">National departments</a><a href="#gov-agencies">Agencies & authorities</a><a href="#gov-provinces">Provincial governments</a><a href="#gov-districts">Districts & LLGs</a></nav></div>
     </div>
 
     <div class="gov-grid gov-official-grid">
@@ -993,14 +1014,14 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 
     <!-- NATIONAL AGENCIES AND PUBLIC AUTHORITIES -->
     <div class="gov-heading" id="gov-agencies">
-        <h2>National Agencies & Public Authorities</h2>
+        <h2>National Departments, Agencies & Public Authorities</h2>
         <p>More official government departments, regulators and public institutions. Agency listings are cross-referenced against PNG government directory pages.</p>
     </div>
     <div class="gov-grid gov-official-grid">
         <div class="gov-card"><div class="gov-icon">🗺️</div><h3>Department of Lands & Physical Planning</h3><p>Land administration, surveys and physical planning.</p><a href="https://dlpp.gov.pg/" target="_blank" rel="noopener noreferrer">Open official website →</a></div>
         <div class="gov-card"><div class="gov-icon">🏘️</div><h3>Department of Provincial & Local-Level Government Affairs</h3><p>Provincial and local-level government administration.</p><a href="https://www.dplga.gov.pg/" target="_blank" rel="noopener noreferrer">Open official website →</a></div>
         <div class="gov-card"><div class="gov-icon">🎓</div><h3>Higher Education, Research, Science & Technology</h3><p>Higher education policy, scholarships and research.</p><a href="https://web.dherst.gov.pg/" target="_blank" rel="noopener noreferrer">Open official website →</a></div>
-        <div class="gov-card"><div class="gov-icon">🚧</div><h3>Department of Works</h3><p>National public works, roads and infrastructure information.</p><a href="https://works.gov.pg/" target="_blank" rel="noopener noreferrer">Open official website →</a></div>
+        <div class="gov-card"><div class="gov-icon">🚧</div><h3>Department of Works & Highways</h3><p>National public works, roads and infrastructure information.</p><a href="https://works.gov.pg/" target="_blank" rel="noopener noreferrer">Open official website →</a></div>
         <div class="gov-card"><div class="gov-icon">🌲</div><h3>PNG Forest Authority</h3><p>Forestry regulation, permits and sustainable forest management.</p><a href="https://pngfa.gov.pg/" target="_blank" rel="noopener noreferrer">Open official website →</a></div>
         <div class="gov-card"><div class="gov-icon">🏭</div><h3>Department of Commerce & Industry</h3><p>Industry development, commerce and business policy.</p><a href="https://dci.gov.pg/" target="_blank" rel="noopener noreferrer">Open official website →</a></div>
         <div class="gov-card"><div class="gov-icon">🌾</div><h3>Department of Agriculture & Livestock</h3><p>Agriculture, livestock and rural production services.</p><a href="https://www.agriculture.gov.pg/" target="_blank" rel="noopener noreferrer">Open official website →</a></div>
@@ -1012,7 +1033,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
         <div class="gov-card"><div class="gov-icon">🪙</div><h3>PNG Extractive Industries Transparency Initiative</h3><p>Public reporting and transparency in the extractive sector.</p><a href="https://www.pngeiti.org.pg/" target="_blank" rel="noopener noreferrer">Open official website →</a></div>
         <div class="gov-card"><div class="gov-icon">📚</div><h3>National Information Centre</h3><p>Central government news, announcements and public information.</p><a href="https://info.gov.pg/home/" target="_blank" rel="noopener noreferrer">Open official website →</a></div>
         <div class="gov-card"><div class="gov-icon">🧭</div><h3>National Government Agency Directory</h3><p>Cross-check official departments and agencies listed by the Department of Foreign Affairs.</p><a href="https://www.dfa.gov.pg/core-govt-agencies/" target="_blank" rel="noopener noreferrer">Open agency directory →</a></div>
-        <div class="gov-card"><div class="gov-icon">📑</div><h3>Treasury: Partners & Other Agencies</h3><p>Official cross-government links published by the Department of Treasury.</p><a href="https://www.treasury.gov.pg/our-partners-and-other-agencies/" target="_blank" rel="noopener noreferrer">Open agency directory →</a></div>
+        <div class="gov-card"><div class="gov-icon">📑</div><h3>Treasury: Partners & Other Agencies</h3><p>Official cross-government links published by the Department of Treasury.</p><a href="https://www.treasury.gov.pg/our-partners-and-other-agencies/" target="_blank" rel="noopener noreferrer">Open agency directory →</a></div><div class="gov-card"><div class="gov-icon">📐</div><h3>Department of National Planning & Monitoring</h3><p>National development planning, monitoring, policy coordination and investment priorities.</p><a href="https://www.planning.gov.pg/" target="_blank" rel="noopener noreferrer">Open official website →</a></div><div class="gov-card"><div class="gov-icon">🌱</div><h3>Department of Implementation & Rural Development</h3><p>Coordination of implementation and rural development programmes across Papua New Guinea.</p><a href="https://www.dird.gov.pg/" target="_blank" rel="noopener noreferrer">Open official website →</a></div><div class="gov-card"><div class="gov-icon">🚢</div><h3>Department of Transport</h3><p>National transport policy and coordination across land, sea and aviation transport.</p><a href="https://info.gov.pg/department-profiles/" target="_blank" rel="noopener noreferrer">Find official department profile →</a></div><div class="gov-card"><div class="gov-icon">🤝</div><h3>Department for Community Development & Religion</h3><p>Community development, social inclusion, family and social welfare policy.</p><a href="https://info.gov.pg/department-profiles/" target="_blank" rel="noopener noreferrer">Find official department profile →</a></div><div class="gov-card"><div class="gov-icon">👷</div><h3>Department of Industrial Relations</h3><p>Industrial relations, employment standards and workplace policy.</p><a href="https://info.gov.pg/department-profiles/" target="_blank" rel="noopener noreferrer">Find official department profile →</a></div><div class="gov-card"><div class="gov-icon">🌏</div><h3>Department of International Trade & Investment</h3><p>International trade policy, investment promotion and market development.</p><a href="https://info.gov.pg/department-profiles/" target="_blank" rel="noopener noreferrer">Find official department profile →</a></div><div class="gov-card"><div class="gov-icon">🔐</div><h3>Department of Corrective Institutional Services</h3><p>Correctional services, rehabilitation and institutional administration.</p><a href="https://info.gov.pg/department-profiles/" target="_blank" rel="noopener noreferrer">Find official department profile →</a></div><div class="gov-card"><div class="gov-icon">🛃</div><h3>PNG Customs Service</h3><p>Customs administration, border revenue, import and export compliance.</p><a href="https://info.gov.pg/department-profiles/" target="_blank" rel="noopener noreferrer">Find official department profile →</a></div>
     </div>
 
     <!-- PROVINCIAL GOVERNMENTS -->
