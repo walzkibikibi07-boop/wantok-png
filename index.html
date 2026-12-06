@@ -963,6 +963,13 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .header .hdr-icons .bell .badge{z-index:2}
 </style>
 
+
+<style id="wantok-notification-bell-glyph">
+/* Use a direct text glyph so the notification control cannot render as an empty icon box. */
+.header .hdr-icons button.bell{display:grid!important;place-items:center!important;width:40px!important;height:40px!important;min-width:40px!important;padding:0!important;background:transparent!important;border:0!important;color:#ffd34d!important;font-size:25px!important;line-height:1!important;overflow:visible!important}
+.header .hdr-icons button.bell .wantok-bell-glyph{display:block!important;visibility:visible!important;opacity:1!important;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif!important;font-size:25px!important;line-height:1!important;color:#ffd34d!important}
+.header .hdr-icons button.bell svg{display:none!important}
+</style>
 </head>
 <body>
 
@@ -1293,7 +1300,7 @@ var db = window.supabase.createClient(SB_URL, SB_KEY);
 
 /* ---------- icons ---------- */
 var IC = {
-bell: svg('<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>', 28),
+bell: '<span class="wantok-bell-glyph" aria-hidden="true">🔔</span>',
 user: svg('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>', 22),
 search: svg('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>', 24),
 cart: svg('<circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.7 12.4a1 1 0 0 0 1 .8h9.2a1 1 0 0 0 1-.8L21 7H6"/>', 26),
