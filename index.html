@@ -2196,7 +2196,7 @@ function marketItems() {
 function marketEnquiryData(m) {
   var body = String(m.body || '').replace(/\\n/g, '\n');
   function field(label) { var re = new RegExp('(?:^|\\n)' + label + ':\\s*([^\\n]*)', 'i'); var hit = body.match(re); return hit ? hit[1].trim() : ''; }
-  return { product: field('Product') || 'Product enquiry', listingId: Number(field('Listing ID')) || null, customer: field('Customer') || m.sender_name || 'Customer', price: field('Listed price'), quantity: field('Quantity'), fulfilment: field('Fulfilment'), phone: field('Phone'), location: field('Delivery location'), message: field('Message') };
+  return { product: field('Product') || 'Product enquiry', listingId: Number(field('Listing ID')) || null, customer: field('Customer') || m.sender_name || 'Customer', price: field('Listed price'), quantity: field('Quantity'), fulfilment: field('Fulfilment'), payment: field('Payment preference'), phone: field('Phone'), location: field('Delivery location'), message: field('Message') };
 }
 function marketEnquiryItems() {
   if (!S.user) return '<div class="empty">Sign in to manage customer enquiries.</div>';
@@ -2206,7 +2206,7 @@ function marketEnquiryItems() {
     var d = marketEnquiryData(m);
     var create = d.listingId ? '<button class="btn" data-a="createMarketOrder" data-id="' + esc(m.id) + '">Create order</button>' : '<span class="meta">This is an older enquiry. Reply in Messages; new enquiries support order creation.</span>';
     return '<article class="card" style="padding:14px;margin:10px 0"><div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><div><b>🛍️ ' + esc(d.product) + '</b><div class="meta">From ' + esc(d.customer) + ' • ' + esc(ago(m.created_at)) + '</div></div><span class="pill">Customer enquiry</span></div>'
-      + '<div class="meta" style="margin-top:9px">' + (d.price ? 'Listed price: ' + esc(d.price) + ' • ' : '') + (d.quantity ? 'Quantity: ' + esc(d.quantity) + '<br>' : '') + (d.fulfilment ? esc(d.fulfilment) : '') + (d.location ? '<br>Delivery location: ' + esc(d.location) : '') + (d.phone ? '<br>Customer phone: ' + esc(d.phone) : '') + '</div>'
+      + '<div class="meta" style="margin-top:9px">' + (d.price ? 'Listed price: ' + esc(d.price) + ' • ' : '') + (d.quantity ? 'Quantity: ' + esc(d.quantity) + '<br>' : '') + (d.fulfilment ? esc(d.fulfilment) : '') + (d.payment ? '<br>Preferred payment: <b>' + esc(d.payment) + '</b>' : '') + (d.location ? '<br>Delivery location: ' + esc(d.location) : '') + (d.phone ? '<br>Customer phone: ' + esc(d.phone) : '') + '</div>'
       + (d.message ? '<p class="desc" style="margin:9px 0">' + esc(d.message) + '</p>' : '')
       + '<div class="row2" style="margin-top:8px">' + create + '<button class="btn alt" data-a="openChat" data-id="' + esc(m.sender) + '" data-name="' + esc(d.customer) + '">Reply to customer</button></div></article>';
   }).join('');
@@ -2234,8 +2234,8 @@ function marketOrderModal(m) {
   var d = marketEnquiryData(m), l = d.listingId ? by(S.listings, d.listingId) : null;
   if (!l || String(l.owner) !== String(S.user.id) || String(m.recipient) !== String(S.user.id)) { toast('This enquiry is not linked to one of your active listings.'); return; }
   var fulfil = /delivery/i.test(d.fulfilment) ? 'delivery' : 'pickup';
-  var body = '<div class="gnote">Create an order only after the customer and seller have agreed on the product, quantity, price and fulfilment. No online payment is collected.</div>'
-    + '<p><b>' + esc(d.product) + '</b><br><span class="meta">Customer: ' + esc(d.customer) + ' • ' + esc(d.phone || 'No phone supplied') + '</span></p>'
+  var body = '<div class="gnote">Create an order only after the customer and seller have agreed on the product, quantity, price and fulfilment. No online payment is collected. Payment preference is for discussion only until a provider is connected.</div>'
+    + '<p><b>' + esc(d.product) + '</b><br><span class="meta">Customer: ' + esc(d.customer) + ' • ' + esc(d.phone || 'No phone supplied') + (d.payment ? '<br>Preferred payment: ' + esc(d.payment) : '') + '</span></p>'
     + '<form data-form="marketOrder" data-enquiry="' + esc(m.id) + '">'
     + '<div class="field"><label class="l">Agreed quantity</label><input name="quantity" type="number" min="1" max="100000" step="1" required value="' + esc(d.quantity || '1') + '"></div>'
     + '<div class="field"><label class="l">Agreed price / total (Kina or agreed terms)</label><input name="agreed_price" maxlength="80" value="' + esc(d.price === 'Ask seller' ? '' : d.price) + '" placeholder="e.g. K250 total"></div>'
@@ -2638,12 +2638,13 @@ function newPostModal(kind) {
 function listingEnquiryModal(l) {
   if (needLogin('Sign in to enquire about a product')) return;
   if (!l || !l.owner || String(l.owner) === String(S.user.id)) { toast('You cannot enquire about your own listing.'); return; }
-  var body = '<div class="gnote">Send the seller your questions about availability, quantity and collection or delivery. No payment is taken through this enquiry.</div>'
+  var body = '<div class="gnote">Choose your preferred payment method for the seller to discuss with you. This is a payment preference only: no money is collected and no payment provider is connected yet.</div>'
     + '<form data-form="listingEnquiry" data-listing="' + esc(l.id) + '">'
     + '<div class="field"><label class="l">Your name</label><input name="customer_name" required maxlength="100" value="' + esc(myName()) + '"></div>'
     + '<div class="field"><label class="l">Phone number</label><input name="customer_phone" required inputmode="tel" maxlength="30" placeholder="Your contact number"></div>'
     + '<div class="field"><label class="l">Quantity</label><input name="quantity" type="number" min="1" max="100000" step="1" value="1" required></div>'
     + '<div class="field"><label class="l">Collection or delivery</label><select name="fulfilment"><option value="pickup">Collection / pickup</option><option value="delivery">Request delivery</option></select></div>'
+     + '<div class="field"><label class="l">Preferred payment method</label><select name="payment_method"><option value="Discuss with seller">Discuss with seller</option><option value="BSP Pay">BSP Pay</option><option value="BSP Mobile Banking">BSP Mobile Banking</option><option value="Visa / Mastercard">Visa / Mastercard</option><option value="PayPal">PayPal</option><option value="Bank transfer">Bank transfer</option></select></div>'
     + '<div class="field"><label class="l">Delivery location (if needed)</label><input name="delivery_address" maxlength="250" placeholder="Village, suburb, town or district"></div>'
     + '<div class="field"><label class="l">Message to seller</label><textarea name="message" required maxlength="800" rows="4" placeholder="Is this item available? Can you deliver? Please tell me more..."></textarea></div>'
     + '<button class="btn">Send product enquiry</button></form>';
@@ -3396,7 +3397,8 @@ listingEnquiry: async function (f) {
   var fulfilment = val(f, 'fulfilment'), address = val(f, 'delivery_address').trim();
   if (!l || !l.owner || String(l.owner) === String(S.user.id)) { toast('This seller listing is not available for enquiry.'); return; }
   if (!name || !phone || !message || !Number.isInteger(qty) || qty < 1 || qty > 100000 || (fulfilment === 'delivery' && !address)) { toast('Please check your name, phone, quantity, message and delivery location.'); return; }
-  var body = 'PRODUCT ENQUIRY\\nProduct: ' + l.title + '\\nListing ID: ' + l.id + '\\nListed price: ' + (l.price || 'Ask seller') + '\\nQuantity: ' + qty + '\\nFulfilment: ' + (fulfilment === 'delivery' ? 'Delivery requested' : 'Collection / pickup') + (address ? '\\nDelivery location: ' + address : '') + '\\nCustomer: ' + name + '\\nPhone: ' + phone + '\\nMessage: ' + message;
+  var paymentMethod = val(f, 'payment_method') || 'Discuss with seller';
+   var body = 'PRODUCT ENQUIRY\\nProduct: ' + l.title + '\\nListing ID: ' + l.id + '\\nListed price: ' + (l.price || 'Ask seller') + '\\nQuantity: ' + qty + '\\nFulfilment: ' + (fulfilment === 'delivery' ? 'Delivery requested' : 'Collection / pickup') + '\\nPayment preference: ' + paymentMethod + (address ? '\\nDelivery location: ' + address : '') + '\\nCustomer: ' + name + '\\nPhone: ' + phone + '\\nMessage: ' + message;
   var r = await q(db.from('messages').insert({ recipient: l.owner, recipient_name: l.seller_name || 'Seller', sender_name: myName(), body: body }).select().single());
   if (r.error) { toast('Could not send enquiry: ' + r.error.message); return; }
   S.msgs.push(r.data); closeModal(); go('chat', { id: l.owner, name: l.seller_name || 'Seller' }); toast('Product enquiry sent to the seller.');
