@@ -8,8 +8,9 @@ import android.webkit.WebViewClient;
 
 public class MainActivity extends Activity {
 
+    // Keep the Android wrapper pointed at the canonical WANTOK PNG application.
     private static final String SITE_URL =
-            "https://walzkibikibi07-boop.github.io/wantok-png-wesite/feed.html";
+            "https://walzkibikibi07-boop.github.io/wantok-png/";
 
     private WebView webView;
 
