@@ -1472,6 +1472,10 @@ async function loadRevenueData() {
   var results = await Promise.all(names.map(function (n) { return db.from(n).select('*').order('created_at', { ascending: false }).limit(100); }));
   var out = {};
   results.forEach(function (r, i) { if (r.error) throw r.error; out[names[i]] = r.data || []; });
+  /* Payment readiness is a separate, read-only panel. A restricted table must not block the existing Revenue Centre. */
+  var paymentNames = ['merchant_payment_accounts','payment_transactions'];
+  var paymentResults = await Promise.all(paymentNames.map(function (n) { return db.from(n).select('*').order('created_at', { ascending: false }).limit(100); }));
+  paymentResults.forEach(function (r, i) { out[paymentNames[i]] = r.error ? null : (r.data || []); });
   REVENUE_DATA = out;
   return out;
 }
@@ -2482,6 +2486,7 @@ SCREENS.revenue = function () {
   if (!S.user || !REVENUE_ADMIN) return sub('Revenue Centre') + '<div class="empty">Administrator access is required.</div>';
   var d = REVENUE_DATA || {}, plans = d.revenue_plans || [], subs = d.business_subscriptions || [], ads = d.ad_campaigns || [], jobs = d.job_promotions || [], events = d.platform_revenue_events || [];
   var enquiries = d.revenue_enquiries || [];
+  var merchantAccounts = d.merchant_payment_accounts || null, paymentTransactions = d.payment_transactions || null;
   var confirmed = events.filter(function (x) { return x.status === 'confirmed'; });
   var gross = confirmed.reduce(function (n, x) { return n + Number(x.gross_kina || 0); }, 0);
   var fees = confirmed.reduce(function (n, x) { return n + Number(x.platform_fee_kina || 0); }, 0);
@@ -2490,6 +2495,7 @@ SCREENS.revenue = function () {
   return sub('WANTOK PNG Revenue Centre', '<button class="ib" data-a="revenueRefresh" aria-label="Refresh">↻</button>')
   + '<div class="pad"><div class="gnote">Live Supabase records only. Revenue is counted only when a payment record is confirmed by a trusted payment process.</div>'
   + '<div class="sgrid" style="grid-template-columns:1fr 1fr">' + metric('Confirmed gross', 'K' + gross.toFixed(2), confirmed.length + ' confirmed records') + metric('Platform fees', 'K' + fees.toFixed(2), 'Confirmed platform income') + metric('Subscriptions', String(subs.length), subs.filter(function(x){return x.status==='active';}).length + ' active') + metric('Ad campaigns', String(ads.length), ads.filter(function(x){return x.status==='active';}).length + ' active') + metric('New enquiries', String(enquiries.filter(function(x){return x.status==='new';}).length), 'Awaiting follow-up') + '</div>'
+  + '<h3 class="h3">Payment provider readiness</h3><div class="ncard"><b>BSP Pay and VISA gateway onboarding</b><p>Provider connections remain inactive until merchant approval, technical documentation and production credentials are verified. No card or banking details are collected by WANTOK PNG.</p><small>' + (merchantAccounts === null ? 'Merchant account records: access restricted or unavailable in this session.' : merchantAccounts.length + ' merchant account records • ' + merchantAccounts.filter(function(x){return x.approval_status === 'active' && x.is_enabled;}).length + ' approved and enabled') + '</small><small style="display:block;margin-top:5px">' + (paymentTransactions === null ? 'Payment transaction records: access restricted or unavailable in this session.' : paymentTransactions.length + ' transaction records • ' + paymentTransactions.filter(function(x){return x.status === 'paid';}).length + ' provider-confirmed paid') + '</small><small style="display:block;margin-top:5px">Never treat a customer enquiry or pending transaction as a completed payment.</small></div>'
   + '<h3 class="h3">Revenue streams</h3><div class="ncard"><b>Business subscriptions</b><p>K20 Starter • K50 Business Plus • K100 Premium per month</p></div><div class="ncard"><b>Advertising & promotions</b><p>K200 homepage banner • K50 sponsored post • K10 featured marketplace listing</p></div><div class="ncard"><b>Jobs & recruitment</b><p>K20 standard job ad • K50 featured job ad</p></div><div class="ncard"><b>Other commercial streams</b><p>Marketplace commissions, tourism promotions, creator campaigns and institutional partnerships</p></div>'
   + '<h3 class="h3">Published pricing catalogue (' + plans.length + ')</h3>' + (plans.length ? plans.map(function(p){return '<div class="mrow"><span class="mt">' + esc(p.name) + '<small>' + esc(p.description) + '</small></span><b>K' + Number(p.amount_kina || 0).toFixed(2) + '<small>' + esc(p.billing_interval) + '</small></b></div>';}).join('') : '<div class="empty">No pricing plans found.</div>')
   + rows(subs,'Business subscriptions','plan_id',function(x){return 'K' + Number(x.amount_kina || 0).toFixed(2);})
