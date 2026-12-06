@@ -32,6 +32,19 @@ jobs:
           node --check sw.js
           python -m json.tool manifest.webmanifest > /dev/null
 
+      - name: Validate inline application JavaScript
+        run: |
+          python - <<'PY'
+          import re
+          from pathlib import Path
+          html = Path("index.html").read_text(encoding="utf-8")
+          scripts = re.findall(r'<script\\b(?![^>]*\\bsrc=)[^>]*>(.*?)</script>', html, re.I | re.S)
+          for i, script in enumerate(scripts):
+              Path(f"/tmp/wantok-inline-{i}.js").write_text(script, encoding="utf-8")
+          print(f"Extracted {len(scripts)} inline scripts")
+          PY
+          for file in /tmp/wantok-inline-*.js; do node --check "$file"; done
+
       - name: Build debug APK
         run: gradle assembleDebug --no-daemon
 
