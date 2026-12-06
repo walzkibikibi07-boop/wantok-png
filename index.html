@@ -1480,11 +1480,30 @@ async function loadRevenueData() {
 async function afterAuth() {
   S.profile = null;
   REVENUE_ADMIN = false; REVENUE_DATA = null;
-  if (S.user) await ensureProfile();
-  await loadAll();
-  if (S.user) await loadRevenueAccess();
-  var m = $('#modal'); if (m && m.classList.contains('open') && m.querySelector('[data-auth]')) closeModal();
+
+  // Authentication is complete at this point. Do not make members wait for
+  // every directory, feed, message and business query before showing the app.
+  // Mark the app shell ready and render immediately; hydrate data in background.
+  S.loaded = true;
+  var authUserId = S.user && S.user.id;
+  var m = $('#modal');
+  if (m && m.classList.contains('open') && m.querySelector('[data-auth]')) closeModal();
   render(true);
+
+  var tasks = [loadAll()];
+  if (S.user) {
+    tasks.push(ensureProfile());
+    tasks.push(loadRevenueAccess());
+  }
+  await Promise.all(tasks.map(function (task) {
+    return Promise.resolve(task).catch(function (err) {
+      console.warn('WANTOK PNG background sign-in loading:', (err && err.message) || err);
+    });
+  }));
+
+  // Refresh the visible screen after background data arrives, but do not let
+  // a late response from an old session repaint a newly signed-in account.
+  if ((S.user && S.user.id) === authUserId) render(true);
 }
 db.auth.onAuthStateChange(function (ev, sess) {
   if (!booted) return;
