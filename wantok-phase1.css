@@ -1,0 +1,29 @@
+/* Phase 1 mobile-first theme and accessibility layer */
+:root{color-scheme:light;--wp1-focus:#155eef}
+:focus-visible{outline:3px solid var(--wp1-focus)!important;outline-offset:3px!important}
+button,a,input,select,textarea{touch-action:manipulation}
+.wp1-tools{display:flex;align-items:center;gap:5px;flex:none}
+.wp1-tool{width:34px;height:34px;display:grid;place-items:center;border:1px solid rgba(125,145,170,.28);border-radius:50%;background:var(--surface,#fff);color:var(--ink,#172b40);font-size:17px;line-height:1;cursor:pointer}
+.wp1-tool:active{transform:scale(.94)}
+.wp1-tool[aria-pressed=true]{border-color:#fcd116;box-shadow:0 0 0 2px rgba(252,209,22,.22)}
+.wp1-install{display:none;width:auto;padding:0 10px;border-radius:18px;font-size:11px;font-weight:800}
+.wp1-install.is-available{display:flex;align-items:center;gap:4px}
+.wp1-skeleton{position:relative;overflow:hidden;min-height:14px;border-radius:8px;background:linear-gradient(90deg,#e8edf3 25%,#f5f7fa 40%,#e8edf3 65%);background-size:300% 100%;animation:wp1-shimmer 1.35s ease-in-out infinite}
+@keyframes wp1-shimmer{to{background-position:-150% 0}}
+body.wp1-low-data .banner{background-image:linear-gradient(115deg,#102b48,#1a5b49)!important}
+body.wp1-low-data .tile{background-image:none!important}
+body.wp1-low-data .banner:before,body.wp1-low-data .banner:after{display:none!important}
+body.wp1-dark{color-scheme:dark;background:#071321;color:#eaf1f8;--bg:#0b1725;--surface:#132337;--ink:#eaf1f8;--muted:#a8b7c8;--line:#2b4056}
+body.wp1-dark .phone{background:#0b1725;color:#eaf1f8}
+body.wp1-dark .header{background:#0b1725}
+body.wp1-dark .brand h1,body.wp1-dark .sec h2,body.wp1-dark .sh h2{color:#f1f5f9}
+body.wp1-dark .search,body.wp1-dark .sbox,body.wp1-dark .comp-top .say,body.wp1-dark .composer,body.wp1-dark .post,body.wp1-dark .item,body.wp1-dark .card,body.wp1-dark .circle,body.wp1-dark .ncard,body.wp1-dark .mrow,body.wp1-dark .business-dept-card,body.wp1-dark .activity-head,body.wp1-dark .activity-card,body.wp1-dark .tb,body.wp1-dark .ib{background:#132337!important;color:#eaf1f8!important;border-color:#2b4056!important}
+body.wp1-dark .search input,body.wp1-dark .sbox input,body.wp1-dark input,body.wp1-dark select,body.wp1-dark textarea{color:#eaf1f8;background:#102033;border-color:#354b63}
+body.wp1-dark .post p,body.wp1-dark .post-h b,body.wp1-dark .activity-head b,body.wp1-dark .activity-copy,body.wp1-dark .activity-copy b,body.wp1-dark .ncard p,body.wp1-dark .info b,body.wp1-dark .mrow,body.wp1-dark .business-dept-card h3{color:#eaf1f8}
+body.wp1-dark .post small,body.wp1-dark .post-h small,body.wp1-dark .activity-copy small,body.wp1-dark .meta,body.wp1-dark .info small,body.wp1-dark .ncard small{color:#a8b7c8}
+body.wp1-dark .comp-top .say,body.wp1-dark .chip{background:#1b3047;color:#eaf1f8;border-color:#354b63}
+body.wp1-dark #government-connect{background:#0b1725;color:#eaf1f8}
+body.wp1-dark #government-connect .gov-heading h2{color:#f1f5f9}
+body.wp1-dark #government-connect .gov-heading p{color:#b7c5d5}
+@media(max-width:380px){.wp1-tools{gap:3px}.wp1-tool{width:31px;height:31px}.wp1-install{padding:0 7px;font-size:10px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
