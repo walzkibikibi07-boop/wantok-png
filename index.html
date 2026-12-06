@@ -3472,7 +3472,10 @@ businessEnquiry: async function (f) {
    var biz=by(S.businesses,businessId), firstMessage=null;
    if(biz&&biz.owner){var mr=await q(db.from('messages').insert({recipient:biz.owner,recipient_name:biz.trading_name||biz.name,sender_name:myName(),body:'Business enquiry #'+r.data.id+': '+row.message,business_enquiry_id:r.data.id}).select().single()); if(!mr.error&&mr.data){firstMessage=mr.data;S.msgs.push(mr.data);}else{console.warn('Enquiry saved but linked chat message was not sent:',mr.error&&mr.error.message);}}
    closeModal(); await loadBusinessEnquiries();
-   if(firstMessage){go('chat',{id:biz.owner,name:biz.trading_name||biz.name,enquiryId:r.data.id}); product: async function (f) {
+   if(firstMessage){go('chat',{id:biz.owner,name:biz.trading_name||biz.name,enquiryId:r.data.id});toast('Enquiry sent. Your business conversation is now open.');}
+   else{toast('Enquiry saved. Open Business Connect to message the business.');if(stack[stack.length-1].n==='business')render(true);}
+ },
+ product: async function (f) {
   if (!S.user) { toast('Sign in first.'); return; }
   var price = val(f, 'price_kina');
   var row = { business_id: Number(val(f, 'business_id')), name: val(f, 'name').trim(), description: val(f, 'description') || null, price_kina: price === '' ? null : Number(price), unit: val(f, 'unit') || null, photo_url: null, in_stock: !!(f.elements.in_stock && f.elements.in_stock.checked) };
@@ -3486,11 +3489,7 @@ businessEnquiry: async function (f) {
   if (r.error) { toast('Could not save product: ' + r.error.message); return; }
   S.products.unshift(r.data); tmpFile = null; closeModal(); render(true); toast('Product added to your business catalogue.');
  },
-ingle());
-  if (r.error) { toast('Could not save product: ' + r.error.message); return; }
-  S.products.unshift(r.data); closeModal(); render(true); toast('Product added to your business catalogue.');
-},
-business: async function (f) {
+ business: async function (f) {
   var g = function (n) { return val(f, n) || null; };
   var yr = parseInt(val(f, 'year_established'), 10);
   var r = await q(db.from('businesses').insert({
