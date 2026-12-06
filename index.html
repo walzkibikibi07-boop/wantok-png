@@ -919,6 +919,28 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .header .brand .brand-tagline,.header .brand p{display:block!important;margin:5px 0 0!important;padding:0!important;font-family:Arial,sans-serif!important;font-size:14px!important;font-weight:800!important;font-style:italic!important;line-height:1.25!important;letter-spacing:.45px!important;text-transform:none!important;color:#ffd34d!important;text-shadow:0 1px 3px rgba(0,0,0,.75)!important;white-space:normal!important;overflow:visible!important;max-width:190px}
 @media(max-width:380px){.header .brand .brand-tagline,.header .brand p{font-size:12.5px!important;letter-spacing:.2px!important;max-width:155px}}
 </style>
+
+<style id="wantok-header-corner-cleanup">
+/* Remove the pale square/box effect from the top-right profile control. */
+.header .hdr-icons{flex:none;gap:10px;min-width:0}
+.header .hdr-icons .avatar{
+  width:40px!important;height:40px!important;min-width:40px!important;
+  padding:0!important;border-radius:50%!important;overflow:hidden!important;
+  background:rgba(255,255,255,.10)!important;
+  border:1.5px solid rgba(255,255,255,.72)!important;
+  color:#ffd34d!important;box-shadow:0 2px 8px rgba(0,0,0,.22)!important;
+  appearance:none;-webkit-appearance:none;
+}
+.header .hdr-icons .avatar img{
+  display:block!important;width:100%!important;height:100%!important;
+  object-fit:cover!important;border-radius:50%!important;
+}
+.header .hdr-icons .avatar svg{width:22px;height:22px;display:block}
+.header .hdr-icons .avatar:focus,.header .hdr-icons .avatar:active{
+  outline:none!important;box-shadow:0 0 0 3px rgba(255,211,77,.25)!important;
+}
+</style>
+
 </head>
 <body>
 
