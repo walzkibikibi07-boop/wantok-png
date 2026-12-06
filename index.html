@@ -3490,7 +3490,6 @@ businessEnquiry: async function (f) {
   var r = await q(db.from('products').insert(row).select().single());
   if (r.error) { toast('Could not save product: ' + r.error.message); return; }
   S.products.unshift(r.data); tmpFile = null; closeModal(); render(true); toast('Product added to your business catalogue.');
- }
 },
 business: async function (f) {
   var g = function (n) { return val(f, n) || null; };
