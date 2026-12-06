@@ -1384,10 +1384,15 @@ async function loadLives() {
   S.lives = r.data || [];
 }
 async function loadFeed() {
+  var feedUserId = S.user && S.user.id;
   await loadLives();
   var r = await q(db.from('posts').select('*').order('created_at', { ascending: false }).limit(100));
-  if (!r.data) return;
-  S.posts = r.data; S.react = {}; S.ccount = {}; S.following = {}; S.savedPosts = {}; S.savedPostItems = []; if (S.user) { var sp = await q(db.from('saved_posts').select('post_id').eq('user_id', S.user.id)); (sp.data || []).forEach(function (x) { S.savedPosts[x.post_id] = true; }); var savedIds = (sp.data || []).map(function (x) { return Number(x.post_id); }).filter(function (id) { return Number.isFinite(id) && id > 0; }); if (savedIds.length) { var savedRows = await q(db.from('posts').select('*').in('id', savedIds).order('created_at', { ascending: false })); if (savedRows.data) S.savedPostItems = savedRows.data; } }
+  if (!r.data || (feedUserId !== (S.user && S.user.id))) return;
+  S.posts = r.data; S.react = {}; S.ccount = {}; S.following = {}; S.savedPosts = {}; S.savedPostItems = [];
+  // Paint the feed as soon as the posts arrive. Saved-post, follow, reaction
+  // and comment counts are secondary and must not hold photos/videos off-screen.
+  if (S.loaded) render(true);
+  if (S.user) { var sp = await q(db.from('saved_posts').select('post_id').eq('user_id', S.user.id)); (sp.data || []).forEach(function (x) { S.savedPosts[x.post_id] = true; }); var savedIds = (sp.data || []).map(function (x) { return Number(x.post_id); }).filter(function (id) { return Number.isFinite(id) && id > 0; }); if (savedIds.length) { var savedRows = await q(db.from('posts').select('*').in('id', savedIds).order('created_at', { ascending: false })); if (savedRows.data) S.savedPostItems = savedRows.data; } }
   var ids = r.data.map(function (p) { return p.id; });
   if (!ids.length) return;
   if (S.user) { var authors = Array.from(new Set(r.data.map(function (p) { return p.author; }).filter(function (id) { return id && id !== S.user.id; }))); if (authors.length) { var fr = await q(db.from('user_follows').select('followed_id').eq('follower_id', S.user.id).in('followed_id', authors)); (fr.data || []).forEach(function (x) { S.following[x.followed_id] = true; }); } }
