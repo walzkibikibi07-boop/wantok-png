@@ -941,6 +941,28 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 }
 </style>
 
+
+<style id="wantok-notification-bell-visible">
+/* The top-right notification control must show the bell, not a blank square. */
+.header .hdr-icons .bell{
+  position:relative!important;display:grid!important;place-items:center!important;
+  width:40px!important;height:40px!important;min-width:40px!important;
+  padding:0!important;margin:0!important;border:0!important;border-radius:50%!important;
+  background:transparent!important;background-color:transparent!important;
+  color:#ffd34d!important;box-shadow:none!important;
+  appearance:none!important;-webkit-appearance:none!important;
+}
+.header .hdr-icons .bell svg{
+  display:block!important;width:27px!important;height:27px!important;
+  stroke:#ffd34d!important;fill:none!important;opacity:1!important;
+}
+.header .hdr-icons .bell:focus,.header .hdr-icons .bell:active{
+  outline:none!important;background:rgba(255,255,255,.10)!important;
+  border-radius:50%!important;
+}
+.header .hdr-icons .bell .badge{z-index:2}
+</style>
+
 </head>
 <body>
 
