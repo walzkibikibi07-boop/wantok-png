@@ -466,6 +466,23 @@ input,select,textarea{font-size:16px}
 /* Final override: reaction is a bare emoji, never a coloured button. */
 .post .post-acts>button[data-a="like"],.post .post-acts>button[data-a="like"]:focus,.post .post-acts>button[data-a="like"]:active{background:transparent!important;background-color:transparent!important;background-image:none!important;box-shadow:none!important;border:0!important;border-radius:0!important;outline:0!important;min-width:0!important;width:auto!important;height:auto!important;padding:7px 12px!important;color:inherit!important;filter:none!important}
 .post .post-acts>button[data-a="like"]::before,.post .post-acts>button[data-a="like"]::after{display:none!important;content:none!important}
+/* WANTOK DESTINATION travel page */
+.destination-page{background:#f4f8fc;color:#10243b;min-height:100vh;padding-bottom:18px}
+.destination-top{height:54px;background:#082747;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 16px;position:sticky;top:0;z-index:8}
+.destination-top button{font-size:30px;color:#fff;line-height:1;padding:0 8px}.destination-top b{font-size:14px;letter-spacing:1px}.destination-top b span{color:#64d4ec}
+.destination-hero{min-height:310px;background:linear-gradient(90deg,rgba(3,24,49,.88),rgba(3,24,49,.26)),url('https://images.unsplash.com/photo-1516026672322-bc52d61a55d5?w=1400') center/cover;display:flex;align-items:center;padding:25px 20px;color:#fff}
+.destination-hero-copy{max-width:360px}.destination-hero-copy>small,.destination-cta>small{font-size:10px;font-weight:900;letter-spacing:2px;color:#8ce5f3}
+.destination-hero h1{font-size:34px;line-height:1.08;margin:12px 0}.destination-hero h1 i{font-style:normal;color:#65d8ef}.destination-hero p{font-size:13px;line-height:1.5;max-width:300px;color:#edf6ff}
+.destination-primary{background:#078be8;color:#fff;padding:12px 17px;border-radius:24px;font-weight:800;font-size:13px;margin-top:17px;box-shadow:0 5px 14px #001c3b55}
+.destination-trust{background:#092a4a;color:#fff;display:flex;justify-content:space-around;gap:8px;padding:13px 8px;font-size:10px;font-weight:700}
+.destination-section{padding:22px 13px 10px}.destination-eyebrow{font-size:9px;color:#0783bd;font-weight:900;letter-spacing:1.7px}.destination-section h2,.destination-services h2{font-size:22px;line-height:1.15;margin:5px 0;color:#102b4c}.destination-sub{font-size:12px;color:#68798a;margin-bottom:13px}
+.destination-cards{display:grid;grid-template-columns:1fr 1fr;gap:10px}.destination-card{background:#fff;border-radius:13px;overflow:hidden;box-shadow:0 3px 12px #0d2b4814;min-width:0}.destination-card img{display:block;width:100%;height:112px;object-fit:cover}.destination-card-body{padding:9px}.destination-card-body small{font-size:9px;color:#087ab2}.destination-card h3{font-size:15px;margin:4px 0;color:#112c4a}.destination-card p{font-size:10px;line-height:1.4;color:#647487;min-height:42px}.destination-card-body>span{display:inline-block;margin-top:6px;color:#126aa0;background:#e8f5fc;border-radius:10px;padding:4px 7px;font-size:9px;font-weight:800}
+.destination-note{font-size:10px;line-height:1.45;color:#647487;padding:12px 3px}.destination-world{background:#eaf4fb;margin-top:12px;padding-bottom:22px}
+.destination-services{padding:22px 13px;background:#092b4d;color:#fff}.destination-services h2{color:#fff}.destination-service-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:13px}.destination-service-grid>div{background:#123c63;border:1px solid #315778;border-radius:11px;padding:12px;font-size:21px}.destination-service-grid b,.destination-service-grid small{display:block}.destination-service-grid b{font-size:12px;margin-top:6px}.destination-service-grid small{font-size:10px;color:#c4d6e7;margin-top:3px}
+.destination-cta{padding:23px 18px;background:linear-gradient(110deg,#07518a,#087eb4);color:#fff}.destination-cta h2{font-size:23px;margin:8px 0}.destination-cta p{font-size:12px;line-height:1.5;color:#e5f5ff}.destination-footer{text-align:center;padding:15px 10px;font-size:10px;color:#6a7c8d}
+.destination-mini-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;padding:0 12px 12px}.destination-mini-grid button{background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 2px 8px #10243b18}.destination-mini-grid img{width:100%;height:90px;object-fit:cover;display:block}.destination-mini-grid b,.destination-mini-grid small{display:block;text-align:left;padding:0 9px}.destination-mini-grid b{font-size:13px;margin-top:7px}.destination-mini-grid small{font-size:10px;color:#66788a;padding-bottom:9px;margin-top:3px}
+@media(min-width:600px){.destination-hero{min-height:380px;padding-left:35px}.destination-hero h1{font-size:42px}.destination-cards{grid-template-columns:repeat(3,1fr)}.destination-card img{height:145px}.destination-section,.destination-services{padding-left:22px;padding-right:22px}}
+@media(max-width:350px){.destination-trust{font-size:9px}.destination-hero h1{font-size:29px}.destination-card img{height:95px}}
 </style>
 <style id="gov-connect-css">
 #government-connect {
@@ -2204,12 +2221,12 @@ SCREENS.home = function () {
   + '<button class="tile t-market" data-a="tab" data-v="market"><span class="ic">' + IC.cart + '</span><h3>WANTOK MARKET</h3><p>' + T('Buy & Sell Locally') + '</p><span class="arrow">' + IC.arrow + '</span></button>'
   + '<button class="tile t-business" data-a="tab" data-v="business"><span class="ic">🏪</span><h3>BUSINESS CONNECT</h3><p>Register • Discover • Grow</p><span class="arrow">' + IC.arrow + '</span></button>'
   + '<button class="tile t-work" data-a="tab" data-v="jobs"><span class="ic">' + IC.job + '</span><h3>WORK CONNECT</h3><p>' + T('Jobs, Gigs & Services') + '</p><span class="arrow">' + IC.arrow + '</span></button>'
-  + '<button class="tile t-wantok" data-a="go" data-v="circles"><span class="ic">' + IC.people + '</span><h3>WANTOK CIRCLES</h3><p>' + T('Connect • Support • Build') + '</p><span class="arrow">' + IC.arrow + '</span></button>'
+  + '<button class="tile t-wantok destination-home-tile" data-a="go" data-v="destination"><span class="ic">🧭</span><h3>WANTOK DESTINATION</h3><p>Discover PNG • Explore the World</p><span class="arrow">' + IC.arrow + '</span></button>'
   + '<button class="tile t-talent" data-a="go" data-v="talent"><span class="ic">' + IC.star + '</span><h3>TALENT SHOWCASE</h3><p>' + T('Show Your Skills') + '</p><span class="arrow">' + IC.arrow + '</span></button>'
   + '<button class="tile t-gov" data-a="tab" data-v="gov"><span class="ic">' + IC.gov + '</span><h3>GOVERNMENT CONNECT</h3><p>' + T('Services • Notices • Direct to Leaders') + '</p><span class="arrow">' + IC.arrow + '</span></button></div>'
   + liveBanner() + '<div class="composer"><div class="comp-top">' + av(myName(), S.user ? colorOf(myName()) : '#9aa5b4', 42) + '<button class="say" data-a="newPost">' + T("What's happening in your village?") + '</button></div><div class="comp-acts"><button data-a="newPhoto">📷 ' + T('Photo') + '</button><button data-a="newVideo">🎥 ' + T('Video') + '</button><button data-a="goLive">🔴 ' + T('Go Live') + '</button></div></div>'
-  + '<div class="sec"><h2>🤝 ' + T('Wantok Destination') + '</h2><a data-a="go" data-v="circles">' + T('See All') + ' ›</a></div>'
-  + '<div class="hscroll">' + (S.circles.length ? S.circles.map(function (c) { return '<button class="circle" data-a="go" data-v="circles"><div class="cav" style="background:' + esc(c.color || '#d9ecff') + '">' + esc(c.emoji || '🤝') + '</div><b>' + esc(c.name) + '</b><small>' + (S.ccounts[c.id] || 0) + ' members</small></button>'; }).join('') : '<div class="empty" style="padding:10px">No destinations available yet.</div>') + '</div>'
+  + '<div class="sec"><h2>🧭 Wantok Destination</h2><a data-a="go" data-v="destination">Explore ›</a></div>'
+  + '<div class="destination-mini-grid"><button data-a="go" data-v="destination"><img src="https://images.unsplash.com/photo-1516026672322-bc52d61a55d5?w=600" alt="Papua New Guinea rainforest" loading="lazy"><b>Discover PNG</b><small>Culture • Nature • Adventure</small></button><button data-a="go" data-v="destination"><img src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=600" alt="International destination" loading="lazy"><b>Explore the World</b><small>Travel beyond borders</small></button></div>'
   + ((trending.length || (S.lives || []).length) ? '<div class="sec"><h2><span style="color:#e8431c">🔥</span> ' + T('Trending in PNG') + '</h2></div><div class="hscroll">' + liveTrendCards() + trending.map(function (p, i) {
       var r = (S.react[p.id] || {}).n || 0, bg = p.media_url && p.media_type !== 'video' && !P.saver ? 'background-image:url(' + esc(p.media_url) + ');background-size:cover;background-position:center' : 'background:' + POST_GRAD[i % POST_GRAD.length];
       var isV = p.media_type === 'video' && p.media_url;
@@ -2456,6 +2473,26 @@ function startChatPoll(cur) {
   }
 }
 
+SCREENS.destination = function () {
+  var places = [
+    {name:'Oro Province',tag:'Land of adventure',where:'Northern Papua New Guinea',img:'https://images.unsplash.com/photo-1516026672322-bc52d61a55d5?w=900',desc:'Discover Kokoda, pristine coastlines, rainforest and Oro culture.'},
+    {name:'Milne Bay',tag:'Island paradise',where:'Papua New Guinea',img:'https://images.unsplash.com/photo-1500375592092-40eb2168fd21?w=900',desc:'Explore turquoise waters, coral reefs and island communities.'},
+    {name:'East New Britain',tag:'Volcano & culture',where:'Papua New Guinea',img:'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=900',desc:'Experience volcanic landscapes, diving and rich cultural heritage.'},
+    {name:'Western Highlands',tag:'Highlands escape',where:'Papua New Guinea',img:'https://images.unsplash.com/photo-1472396961693-142e6e269027?w=900',desc:'Mountain scenery, coffee country and vibrant highlands traditions.'},
+    {name:'Port Moresby',tag:'Capital city',where:'National Capital District, PNG',img:'https://images.unsplash.com/photo-1519501025264-65ba15a82390?w=900',desc:'Discover museums, waterfront and city experiences.'},
+    {name:'New York',tag:'City lights',where:'United States',img:'https://images.unsplash.com/photo-1496442226666-8d4d0e62e6e9?w=900',desc:'Iconic skyline, museums, shopping and world-famous landmarks.'},
+    {name:'Dubai',tag:'Modern wonders',where:'United Arab Emirates',img:'https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=900',desc:'Architecture, desert experiences and premium city attractions.'},
+    {name:'Bali',tag:'Island retreat',where:'Indonesia',img:'https://images.unsplash.com/photo-1537996194471-e657df975ab4?w=900',desc:'Beaches, temples, nature and relaxing island escapes.'}
+  ];
+  function cards(items){return items.map(function(p){return '<article class="destination-card"><img src="'+p.img+'" alt="'+p.name+'" loading="lazy"><div class="destination-card-body"><small>✈ '+p.where+'</small><h3>'+p.name+'</h3><p>'+p.desc+'</p><span>'+p.tag+'</span></div></article>';}).join('');}
+  return '<div class="destination-page"><header class="destination-top"><button data-a="back" aria-label="Back">‹</button><b>WANTOK <span>DESTINATION</span></b><small>🇵🇬</small></header>'
+    + '<section class="destination-hero"><div class="destination-hero-copy"><small>YOUR JOURNEY STARTS HERE</small><h1>Explore Papua New Guinea <i>& the World</i></h1><p>Discover remarkable places, unforgettable cultures and journeys worth sharing.</p><button class="destination-primary" data-a="destPlan">Plan Your Trip →</button></div></section>'
+    + '<div class="destination-trust"><span>🛡️ Safe travel guidance</span><span>🧭 Local discovery</span><span>🤝 Community tourism</span></div>'
+    + '<section class="destination-section"><div class="destination-eyebrow">START AT HOME</div><h2>Discover Papua New Guinea</h2><p class="destination-sub">22 provinces. Countless stories. One extraordinary country.</p><div class="destination-cards">'+cards(places.slice(0,5))+'</div><div class="destination-note">More provincial destinations and verified local tourism listings will be added as information is confirmed.</div></section>'
+    + '<section class="destination-section destination-world"><div class="destination-eyebrow">GO FURTHER</div><h2>Explore International Destinations</h2><p class="destination-sub">Inspiring journeys across the world.</p><div class="destination-cards">'+cards(places.slice(5))+'</div></section>'
+    + '<section class="destination-services"><div class="destination-eyebrow">TRAVEL SUPPORT</div><h2>Travel Services</h2><div class="destination-service-grid"><div>✈️<b>Flight guidance</b><small>Explore flight options</small></div><div>🏨<b>Accommodation</b><small>Find places to stay</small></div><div>🚙<b>Local transport</b><small>Plan how to get around</small></div><div>🧳<b>Tour experiences</b><small>Discover guided journeys</small></div><div>🛂<b>Visa information</b><small>Check official requirements</small></div><div>☎️<b>Travel assistance</b><small>Send an enquiry</small></div></div></section>'
+    + '<section class="destination-cta"><small>READY FOR YOUR NEXT ADVENTURE?</small><h2>Let’s plan your journey.</h2><p>Tell us where you want to go and our team can follow up with travel information.</p><button class="destination-primary" data-a="destPlan">Plan Your Trip →</button></section><footer class="destination-footer">WANTOK PNG • Connecting people, places and possibilities.</footer></div>';
+};
 SCREENS.circles = function () {
   return sub(T('Wantok Destination')) + '<div class="pad">' + (S.circles.length ? S.circles.map(function (c) {
     var j = S.mycircles[c.id];
@@ -2513,7 +2550,7 @@ SCREENS.more = function () {
     : '<div class="pcard">' + av('?', '#9aa5b4', 54) + '<div style="flex:1"><b>Guest</b><small>Sign in to post, message and apply</small></div><button class="btn sm gold" data-a="signin">Sign in</button></div>';
   return '<div class="more-screen"><div class="sh"><h2>' + T('More') + '</h2></div><div class="pad">' + head
   + row('🇵🇬', 'National Intelligence Centre', 'Maps, services, opportunities and community information', '', 'go', 'intelligence')
-  + row('🔔', T('Notifications'), unreadNotes() + ' new', '', 'go', 'notes') + row('🤝', T('Wantok Destination'), '', '', 'go', 'circles') + row('⭐', T('Talent'), '', '', 'go', 'talent')
+  + row('🔔', T('Notifications'), unreadNotes() + ' new', '', 'go', 'notes') + row('🧭', 'Wantok Destination', 'Discover PNG and international destinations', '', 'go', 'destination') + row('⭐', T('Talent'), '', '', 'go', 'talent')
   + row('❤️', T('Saved Items'), Object.keys(S.saved).length + ' saved', '', 'go', 'saved') + row('🗂️', T('My Posts & Listings'), '', '', 'go', 'mine')
   + row('📣', 'Grow your Business', 'Promote your business, products, jobs or services', '', 'growBusiness')
   + row('🏪', 'Register a Business', 'Get listed in the WANTOK PNG directory', '', 'regBiz')
@@ -3049,6 +3086,12 @@ function bizModal() {
 /* ---------- actions ---------- */
 function refreshPost(id) { var p = by(S.posts, id), el = document.querySelector('[data-post="' + id + '"]'); if (p && el) el.outerHTML = postHtml(p); }
 var A = {
+back: function(){ back(); },
+destPlan: function(){
+ openModal('<div class="modal-head"><b>Plan Your Wantok Destination Trip</b><button type="button" data-a="closeModal">✕</button></div><form data-form="destinationEnquiry"><label>Destination</label><input name="destination" required placeholder="Where would you like to go?"><label>Preferred travel date</label><input name="travel_date" type="date"><label>Number of travellers</label><input name="travellers" type="number" min="1" max="30" value="1"><label>Your name</label><input name="name" required placeholder="Full name"><label>Phone or email</label><input name="contact" required placeholder="Contact details"><label>Message</label><textarea name="message" rows="3" placeholder="What would you like to experience?"></textarea><button class="btn" type="submit">Send travel enquiry</button></form>');
+},
+closeModal: function(){ closeModal(); },
+
 tab: function (el) { tab(el.dataset.v); },
 go: function (el) { go(el.dataset.v, { id: el.dataset.id }); },
 back: function () { if (histOK && history.state && history.state.d && stack.length > 1) history.back(); else back(); },
@@ -3317,6 +3360,15 @@ document.addEventListener('click', function (e) {
 function val(f, n) { return (f.elements[n] && f.elements[n].value || '').trim(); }
 function loc() { var p = S.profile || {}; return { province: p.province || null, district: p.district || null }; }
 var FORMS = {
+destinationEnquiry: async function(f){
+ var destination=val(f,'destination'), name=val(f,'name'), contact=val(f,'contact');
+ if(!destination||!name||!contact){toast('Please complete destination, name and contact details.');return;}
+ var message='Wantok Destination enquiry\\nDestination: '+destination+'\\nPreferred date: '+(val(f,'travel_date')||'Not specified')+'\\nTravellers: '+(val(f,'travellers')||'1')+'\\nMessage: '+(val(f,'message')||'No additional message');
+ var r=await q(db.from('feedback').insert({topic:'Wantok Destination travel enquiry',name:name,contact:contact,message:message}));
+ if(r.error){toast('Could not send enquiry: '+r.error.message);return;}
+ closeModal();toast('Travel enquiry sent. Tenkyu!');
+},
+
 revenueEnquiry: async function (f) {
   if (!S.user) { toast('Sign in to send an enquiry.'); return; }
   var row = { user_id: S.user.id, plan_id: val(f, 'plan_id'), business_name: val(f, 'business_name'), contact: val(f, 'contact'), message: val(f, 'message') };
