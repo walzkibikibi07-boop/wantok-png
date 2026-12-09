@@ -78,7 +78,7 @@
     ['market', 'Market', 'tab', 'market'],
     ['business', 'Business', 'regBiz', ''],
     ['work', 'Work', 'tab', 'jobs'],
-    ['wantok', 'Wantok', 'go', 'circles'],
+    ['wantok', 'Destination', 'go', 'circles'],
     ['talent', 'Talent', 'go', 'talent'],
     ['gov', 'Gov', 'tab', 'gov']
   ];
@@ -105,7 +105,7 @@
     ['💬', 'Messages', 'tab', 'messages', 'wkMsgBd'],
     ['🔔', 'Notifications', 'go', 'notes'],
     ['sep'],
-    ['🤝', 'Wantok Circles', 'go', 'circles'],
+    ['🧭', 'Wantok Destination', 'go', 'circles'],
     ['⭐', 'Talent', 'go', 'talent'],
     ['❤️', 'Saved Items', 'go', 'saved'],
     ['🗂️', 'My Posts & Listings', 'go', 'mine'],
@@ -165,7 +165,7 @@
     var a = document.querySelector('#tabs button.active');
     var v = a ? a.getAttribute('data-v') : '';
     var cur = MAP[v] || '';
-    if (/^(Wantok Circles|Ol Wantok Grup)$/.test(ht)) cur = 'wantok';
+    if (/^(Wantok Destination|Ol Wantok Ples)$/.test(ht)) cur = 'wantok';
     else if (/^(Talent|Talen)$/.test(ht)) cur = 'talent';
     nav.querySelectorAll('.wk-tab').forEach(function (b) {
       b.classList.toggle('active', b.getAttribute('data-k') === cur);
