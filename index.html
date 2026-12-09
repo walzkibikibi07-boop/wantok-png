@@ -1348,11 +1348,11 @@ var TP = {
 'Buy & Sell Locally': 'Baim na Salim long Ples', 'Jobs, Gigs & Services': 'Wok, Gig na Sevis', 'Connect • Support • Build': 'Joinim • Helpim • Wokim',
 'Show Your Skills': 'Soim Skil Bilong Yu', 'Services • Notices • Direct to Leaders': 'Sevis • Nius • Stret long Lida',
 "What's happening in your village?": 'Wanem samting i kamap long ples bilong yu?', 'Photo': 'Poto', 'Video': 'Vidio', 'Go Live': 'Go Laiv',
-'Your Wantok Circles': 'Ol Wantok Grup Bilong Yu', 'Trending in PNG': 'Hat Nau long PNG', 'Near You': 'Klostu long Yu', 'Community Feed': 'Nius Bilong Komuniti',
+'Wantok Destination': 'Ol Wantok Grup Bilong Yu', 'Trending in PNG': 'Hat Nau long PNG', 'Near You': 'Klostu long Yu', 'Community Feed': 'Nius Bilong Komuniti',
 'See All': 'Lukim Olgeta', 'My District': 'Distrik Bilong Mi', 'My Province': 'Provins Bilong Mi', 'All PNG': 'Olgeta PNG', 'Vote': 'Votim', 'Comment': 'Tok', 'Share': 'Serim',
 'Home': 'Haus', 'Market': 'Maket', 'Jobs': 'Wok', 'Gov Connect': 'Gavman', 'Messages': 'Tok', 'More': 'Moa', 'Sell': 'Salim', 'Notifications': 'Ol Nius', 'Profile': 'Profael',
 'Report an Issue': 'Ripot Hevi', 'Public Notices': 'Ol Nius', 'Services Guide': 'Gaid Bilong Sevis', 'Contact Offices': 'Toktok long Opis', 'My Reports': 'Ol Ripot', 'Feedback': 'Tingting',
-'Talent': 'Talen', 'Wantok Circles': 'Ol Wantok Grup', 'Language': 'Tok Ples', 'Data Saver': 'Seivim Data', 'Saved Items': 'Ol Samting Mi Sevim', 'My Posts & Listings': 'Ol Samting Bilong Mi'
+'Talent': 'Talen', 'Wantok Destination': 'Ol Wantok Grup', 'Language': 'Tok Ples', 'Data Saver': 'Seivim Data', 'Saved Items': 'Ol Samting Mi Sevim', 'My Posts & Listings': 'Ol Samting Bilong Mi'
 };
 
 /* ---------- local preferences (language, data saver, seen markers) ---------- */
@@ -2208,8 +2208,8 @@ SCREENS.home = function () {
   + '<button class="tile t-talent" data-a="go" data-v="talent"><span class="ic">' + IC.star + '</span><h3>TALENT SHOWCASE</h3><p>' + T('Show Your Skills') + '</p><span class="arrow">' + IC.arrow + '</span></button>'
   + '<button class="tile t-gov" data-a="tab" data-v="gov"><span class="ic">' + IC.gov + '</span><h3>GOVERNMENT CONNECT</h3><p>' + T('Services • Notices • Direct to Leaders') + '</p><span class="arrow">' + IC.arrow + '</span></button></div>'
   + liveBanner() + '<div class="composer"><div class="comp-top">' + av(myName(), S.user ? colorOf(myName()) : '#9aa5b4', 42) + '<button class="say" data-a="newPost">' + T("What's happening in your village?") + '</button></div><div class="comp-acts"><button data-a="newPhoto">📷 ' + T('Photo') + '</button><button data-a="newVideo">🎥 ' + T('Video') + '</button><button data-a="goLive">🔴 ' + T('Go Live') + '</button></div></div>'
-  + '<div class="sec"><h2>🤝 ' + T('Your Wantok Circles') + '</h2><a data-a="go" data-v="circles">' + T('See All') + ' ›</a></div>'
-  + '<div class="hscroll">' + (S.circles.length ? S.circles.map(function (c) { return '<button class="circle" data-a="go" data-v="circles"><div class="cav" style="background:' + esc(c.color || '#d9ecff') + '">' + esc(c.emoji || '🤝') + '</div><b>' + esc(c.name) + '</b><small>' + (S.ccounts[c.id] || 0) + ' members</small></button>'; }).join('') : '<div class="empty" style="padding:10px">No circles yet.</div>') + '</div>'
+  + '<div class="sec"><h2>🤝 ' + T('Wantok Destination') + '</h2><a data-a="go" data-v="circles">' + T('See All') + ' ›</a></div>'
+  + '<div class="hscroll">' + (S.circles.length ? S.circles.map(function (c) { return '<button class="circle" data-a="go" data-v="circles"><div class="cav" style="background:' + esc(c.color || '#d9ecff') + '">' + esc(c.emoji || '🤝') + '</div><b>' + esc(c.name) + '</b><small>' + (S.ccounts[c.id] || 0) + ' members</small></button>'; }).join('') : '<div class="empty" style="padding:10px">No destinations available yet.</div>') + '</div>'
   + ((trending.length || (S.lives || []).length) ? '<div class="sec"><h2><span style="color:#e8431c">🔥</span> ' + T('Trending in PNG') + '</h2></div><div class="hscroll">' + liveTrendCards() + trending.map(function (p, i) {
       var r = (S.react[p.id] || {}).n || 0, bg = p.media_url && p.media_type !== 'video' && !P.saver ? 'background-image:url(' + esc(p.media_url) + ');background-size:cover;background-position:center' : 'background:' + POST_GRAD[i % POST_GRAD.length];
       var isV = p.media_type === 'video' && p.media_url;
@@ -2457,10 +2457,10 @@ function startChatPoll(cur) {
 }
 
 SCREENS.circles = function () {
-  return sub(T('Wantok Circles')) + '<div class="pad">' + (S.circles.length ? S.circles.map(function (c) {
+  return sub(T('Wantok Destination')) + '<div class="pad">' + (S.circles.length ? S.circles.map(function (c) {
     var j = S.mycircles[c.id];
     return '<div class="item" style="cursor:default"><div class="cav" style="background:' + esc(c.color || '#d9ecff') + ';margin:0;flex:none">' + esc(c.emoji || '🤝') + '</div><div class="info"><b>' + esc(c.name) + '</b><small>' + esc(c.description || '') + '</small><small>' + (S.ccounts[c.id] || 0) + ' members</small></div><div class="side">' + (j ? '<button class="btn sm" data-a="circleChat" data-id="' + c.id + '">Chat</button><button class="chip" data-a="joinCircle" data-id="' + c.id + '">Leave</button>' : '<button class="btn sm" data-a="joinCircle" data-id="' + c.id + '">Join</button>') + '</div></div>';
-  }).join('') : '<div class="empty">No circles yet.</div>') + '</div>';
+  }).join('') : '<div class="empty">No destinations available yet.</div>') + '</div>';
 };
 function sortedTalents() { return S.talents.slice().sort(function (a, b) { return ((S.votes[b.id] || {}).n || 0) - ((S.votes[a.id] || {}).n || 0); }); }
 function tcard(t, i) {
@@ -2513,7 +2513,7 @@ SCREENS.more = function () {
     : '<div class="pcard">' + av('?', '#9aa5b4', 54) + '<div style="flex:1"><b>Guest</b><small>Sign in to post, message and apply</small></div><button class="btn sm gold" data-a="signin">Sign in</button></div>';
   return '<div class="more-screen"><div class="sh"><h2>' + T('More') + '</h2></div><div class="pad">' + head
   + row('🇵🇬', 'National Intelligence Centre', 'Maps, services, opportunities and community information', '', 'go', 'intelligence')
-  + row('🔔', T('Notifications'), unreadNotes() + ' new', '', 'go', 'notes') + row('🤝', T('Wantok Circles'), '', '', 'go', 'circles') + row('⭐', T('Talent'), '', '', 'go', 'talent')
+  + row('🔔', T('Notifications'), unreadNotes() + ' new', '', 'go', 'notes') + row('🤝', T('Wantok Destination'), '', '', 'go', 'circles') + row('⭐', T('Talent'), '', '', 'go', 'talent')
   + row('❤️', T('Saved Items'), Object.keys(S.saved).length + ' saved', '', 'go', 'saved') + row('🗂️', T('My Posts & Listings'), '', '', 'go', 'mine')
   + row('📣', 'Grow your Business', 'Promote your business, products, jobs or services', '', 'growBusiness')
   + row('🏪', 'Register a Business', 'Get listed in the WANTOK PNG directory', '', 'regBiz')
