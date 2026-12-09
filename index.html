@@ -3588,10 +3588,35 @@ document.addEventListener('input', function (e) {
 
 /* ---------- start ---------- */
 (async function init() {
+  // Paint the shell immediately. A slow or offline auth request must never
+  // leave the whole application stuck on its initial Loading screen.
   render();
-  try { var r = await db.auth.getSession(); S.user = r.data && r.data.session ? r.data.session.user : null; } catch (e) { S.user = null; }
+
+  var sessionTask = db.auth.getSession();
+  var sessionResult = await Promise.race([
+    sessionTask,
+    new Promise(function (resolve) { setTimeout(function () { resolve(null); }, 4500); })
+  ]);
+
+  S.user = sessionResult && sessionResult.data && sessionResult.data.session
+    ? sessionResult.data.session.user : null;
   booted = true;
   await afterAuth();
+
+  // If the network was slow rather than unavailable, restore the session
+  // when the original request eventually completes. Existing auth listeners
+  // continue to handle subsequent sign-in and sign-out events.
+  if (!sessionResult) {
+    sessionTask.then(function (r) {
+      var user = r && r.data && r.data.session ? r.data.session.user : null;
+      if (user && (!S.user || S.user.id !== user.id)) {
+        S.user = user;
+        afterAuth();
+      }
+    }).catch(function (e) {
+      console.warn('WANTOK PNG delayed session restore:', (e && e.message) || e);
+    });
+  }
 })();
 })();
 
