@@ -39,7 +39,7 @@
       fields: ['title', 'owner_name', 'category', 'description', 'status', 'created_at'] },
     stories: { label: 'Stories (24h)', table: 'stories', del: true,
       fields: ['author_name', 'body', 'created_at'] },
-    circles: { label: 'Wantok Circles', table: 'circles', del: true, form: 'circle',
+    circles: { label: 'Wantok Destination', table: 'circles', del: true, form: 'circle',
       fields: ['name', 'emoji', 'description', 'province', 'created_at'] },
     profiles: { label: 'Members / Profiles', table: 'profiles',
       fields: ['full_name', 'email', 'phone', 'province', 'district', 'created_at'] },
@@ -209,7 +209,7 @@
       return '<div class="card"><h3>Add a government service</h3><form class="form" data-form="service"><input name="name" placeholder="Service name" required maxlength="150"><input name="category" placeholder="Category" maxlength="80"><input name="url" placeholder="Website link (https://...)" maxlength="500"><textarea name="description" rows="2" placeholder="Short description" maxlength="1000"></textarea><input name="sort" type="number" placeholder="Sort order (0)" value="0"><button class="btn gold">Add service</button></form></div>';
     }
     if (kind === 'circle') {
-      return '<div class="card"><h3>Create a Wantok Circle</h3><form class="form" data-form="circle"><input name="name" placeholder="Circle name" required maxlength="80"><input name="emoji" placeholder="Emoji (for example 🏡)" maxlength="8"><input name="province" placeholder="Province (optional)" maxlength="80"><textarea name="description" rows="2" placeholder="What is this circle for?" maxlength="300"></textarea><button class="btn gold">Create circle</button></form></div>';
+      return '<div class="card"><h3>Add a Wantok Destination</h3><form class="form" data-form="circle"><input name="name" placeholder="Destination name" required maxlength="80"><input name="emoji" placeholder="Emoji (for example 🏡)" maxlength="8"><input name="province" placeholder="Province (optional)" maxlength="80"><textarea name="description" rows="2" placeholder="Describe this destination" maxlength="300"></textarea><button class="btn gold">Create circle</button></form></div>';
     }
     return '';
   }
