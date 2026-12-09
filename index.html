@@ -3086,7 +3086,6 @@ function bizModal() {
 /* ---------- actions ---------- */
 function refreshPost(id) { var p = by(S.posts, id), el = document.querySelector('[data-post="' + id + '"]'); if (p && el) el.outerHTML = postHtml(p); }
 var A = {
-back: function(){ back(); },
 destPlan: function(){
  openModal('<div class="modal-head"><b>Plan Your Wantok Destination Trip</b><button type="button" data-a="closeModal">✕</button></div><form data-form="destinationEnquiry"><label>Destination</label><input name="destination" required placeholder="Where would you like to go?"><label>Preferred travel date</label><input name="travel_date" type="date"><label>Number of travellers</label><input name="travellers" type="number" min="1" max="30" value="1"><label>Your name</label><input name="name" required placeholder="Full name"><label>Phone or email</label><input name="contact" required placeholder="Contact details"><label>Message</label><textarea name="message" rows="3" placeholder="What would you like to experience?"></textarea><button class="btn" type="submit">Send travel enquiry</button></form>');
 },
