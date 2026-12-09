@@ -306,11 +306,30 @@
     history.push({ role: "user", content: text });
     appendMessage("user", text);
     setBusy(true);
-    var wait = el("div", { className: "wantok-ai-msg assistant", id: "wantok-ai-wait" }, "WANTOK AI is preparing a free-mode answer...");
+    var wait = el("div", { className: "wantok-ai-msg assistant", id: "wantok-ai-wait" }, "WANTOK AI is preparing your answer...");
     document.getElementById("wantok-ai-messages").appendChild(wait);
     try {
       await refreshLiveData();
-      var answer = localReply(text);
+      var answer = "";
+      if (db && db.auth && db.functions) {
+        try {
+          var sessionResult = await db.auth.getSession();
+          var session = sessionResult && sessionResult.data && sessionResult.data.session;
+          if (session) {
+            var aiResult = await db.functions.invoke("wantok-chat", {
+              body: { mode: mode, language: language, messages: history.slice(-12) }
+            });
+            if (!aiResult.error && aiResult.data && typeof aiResult.data.reply === "string" && aiResult.data.reply.trim()) {
+              answer = aiResult.data.reply.trim();
+            } else if (aiResult.error) {
+              console.warn("WANTOK AI cloud request unavailable; using local guidance.", aiResult.error);
+            }
+          }
+        } catch (cloudError) {
+          console.warn("WANTOK AI cloud request unavailable; using local guidance.", cloudError);
+        }
+      }
+      if (!answer) answer = localReply(text);
       var waitNode = document.getElementById("wantok-ai-wait");
       if (waitNode) waitNode.remove();
       history.push({ role: "assistant", content: answer });
@@ -370,7 +389,7 @@
     var head = el("div", { id: "wantok-ai-head" });
     var heading = el("div");
     heading.appendChild(el("strong", {}, "🇵🇬 WANTOK AI"));
-    heading.appendChild(el("div", {}, "Your PNG digital helper · Free Mode"));
+    heading.appendChild(el("div", {}, "Your PNG digital helper · AI + Free Mode"));
     head.appendChild(heading);
     var close = el("button", { id: "wantok-ai-close", type: "button", "aria-label": "Close" }, "×");
     close.addEventListener("click", hide);
@@ -423,7 +442,7 @@
     compose.appendChild(input);
     compose.appendChild(sendButton);
     panel.appendChild(compose);
-    panel.appendChild(el("div", { id: "wantok-ai-foot" }, "Free built-in guidance, not live AI. Confirm official information with the responsible office."));
+    panel.appendChild(el("div", { id: "wantok-ai-foot" }, "AI requests may be processed by NVIDIA for signed-in members. Avoid sharing passwords or sensitive personal information. Confirm official information with the responsible office."));
     document.body.appendChild(panel);
     if (window.supabase && window.supabase.createClient) {
       db = window.supabase.createClient(SB_URL, SB_KEY);
