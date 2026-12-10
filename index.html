@@ -2243,7 +2243,19 @@ function marketItems() {
   var a = S.listings.filter(function (l) {
     var own = S.user && String(l.owner) === String(S.user.id);
     if (ui.mtab === 'mine' ? !own : (l.status && l.status !== 'approved' && !own)) return false;
-    return (ui.mcat === 'All' || l.category === ui.mcat) && (!qq || ((l.title || '') + ' ' + (l.details || '') + ' ' + (l.seller_name || '') + ' ' + (l.category || '')).toLowerCase().indexOf(qq) > -1);
+    var categoryAliases = {
+      Food: ['food', 'produce', 'fruit', 'vegetable', 'seafood', 'agriculture', 'farming', 'hospitality', 'catering'],
+      Business: ['business', 'grocery', 'supermarket', 'wholesale', 'distribution', 'professional', 'services'],
+      Building: ['building', 'hardware', 'construction', 'electrical', 'timber', 'cement'],
+      Crafts: ['crafts', 'fashion', 'clothing', 'drapery', 'textile', 'fabric', 'bilum', 'art'],
+      Electronics: ['electronics', 'electrical', 'phone', 'computer', 'appliance'],
+      Vehicles: ['vehicles', 'automotive', 'spare parts', 'tyres', 'transport'],
+      Other: ['other', 'health', 'medical', 'tourism', 'accommodation', 'lodging', 'travel']
+    };
+    var categoryText = String(l.category || '').toLowerCase();
+    var categoryMatch = ui.mcat === 'All' || categoryText === String(ui.mcat).toLowerCase() ||
+      (categoryAliases[ui.mcat] || []).some(function (word) { return categoryText.indexOf(word) >= 0; });
+    return categoryMatch && (!qq || ((l.title || '') + ' ' + (l.details || '') + ' ' + (l.seller_name || '') + ' ' + (l.category || '')).toLowerCase().indexOf(qq) > -1);
   });
   return a.length ? a.map(lcard).join('') : '<div class="empty">' + (ui.mtab === 'mine' ? 'You have not listed any products yet. Tap <b>+ Sell</b> to add your first item.' : 'No approved listings found. Try another category or search.') + '</div>';
 }
@@ -2307,14 +2319,23 @@ SCREENS.market = function () {
       ? '<div class="pad"><div class="sh"><h3>Order management</h3><button class="btn sm alt" data-a="refreshMarketOrders">Refresh</button></div><p class="meta">Track orders you sell and orders you place. Only the seller can update progress.</p>' + marketOrderItems() + '</div>'
       : '<div class="mc-search-wrap"><div class="sbox mc-search">' + IC.search + '<input data-live="market" placeholder="Search products, sellers or categories" value="' + esc(ui.mq) + '"></div></div><div class="chips" id="mcats">' + chipsHtml(['All'].concat(LCAT), ui.mcat, 'mCat') + '</div><div class="pad mc-results-head"><b>' + (ui.mcat === 'All' ? 'Discover products' : 'Explore ' + esc(ui.mcat)) + '</b><span>Prices in PNG Kina</span></div><div class="pad" id="mlist">' + marketItems() + '</div>';
   return '<section class="mc-hero"><div class="mc-topline"><span>🇵🇬 WANTOK PNG</span><span class="mc-live-dot">PNG MARKETPLACE</span></div><div class="mc-kicker">FROM VILLAGE TO TOWN</div><h1>PNG’s Market<br><i>in Your Hand</i></h1><p>Buy and sell with local shops, farmers and makers. Connecting businesses to customers across Papua New Guinea.</p><div class="mc-hero-actions"><button class="mc-primary" data-a="mTab" data-v="shop">Shop the Market <span>→</span></button><button class="mc-outline" data-a="sell">Sell With Us</button></div><div class="mc-hero-note">Starting in Oro Province • Connecting all PNG</div><div class="mc-hero-art" aria-hidden="true"><span>🥬</span><span>🧺</span><span>🍍</span></div></section>'
-    + '<section class="mc-section"><div class="mc-section-heading"><div><small>DISCOVER LOCAL</small><h2>Explore our categories</h2></div><span class="mc-count">6 MARKET AREAS</span></div>'
+    + '<section class="mc-section"><div class="mc-section-heading"><div><small>DISCOVER LOCAL</small><h2>Explore our categories</h2></div><span class="mc-count">15 MARKET AREAS</span></div>'
     + '<div class="mc-category-grid">'
-    + '<button class="mc-category mc-food" data-a="mCat" data-v="Food" aria-label="Fresh Produce: PNG garden food, fruit and seafood" ><span>🥬</span><b>Fresh Produce</b><small>Garden food, fruit & seafood</small></button>'
-    + '<button class="mc-category mc-grocery" data-a="mCat" data-v="Business" aria-label="Grocery and Wholesale" ><span>🛒</span><b>Grocery & Wholesale</b><small>Everyday goods & supplies</small></button>'
-    + '<button class="mc-category mc-hardware" data-a="mCat" data-v="Building" aria-label="Hardware and building supplies" ><span>🧰</span><b>Hardware</b><small>Tools & building materials</small></button>'
-    + '<button class="mc-category mc-fashion" data-a="mCat" data-v="Crafts" aria-label="Fashion and Drapery" ><span>🧵</span><b>Fashion & Drapery</b><small>Clothing, bilums & fabrics</small></button>'
-    + '<button class="mc-category mc-electronics" data-a="mCat" data-v="Electronics" aria-label="Electronics and phones" ><span>📱</span><b>Electronics</b><small>Phones & appliances</small></button>'
-    + '<button class="mc-category mc-transport" data-a="mCat" data-v="Crafts" aria-label="Arts and Crafts" ><span>🧺</span><b>Arts & Crafts</b><small>Bilums, carvings & handmade goods</small></button>'
+    + '<button class="mc-category mc-food" data-a="mCat" data-v="Food"><span>🥬</span><b>Fresh Produce</b><small>Garden food, fruit & seafood</small></button>'
+    + '<button class="mc-category mc-grocery" data-a="mCat" data-v="Business"><span>🛒</span><b>Grocery & Supermarkets</b><small>Everyday groceries and household goods</small></button>'
+    + '<button class="mc-category mc-grocery" data-a="mCat" data-v="Business"><span>📦</span><b>Wholesale & Distribution</b><small>Bulk supplies and trade stock</small></button>'
+    + '<button class="mc-category mc-hardware" data-a="mCat" data-v="Building"><span>🧰</span><b>Hardware</b><small>Tools and building materials</small></button>'
+    + '<button class="mc-category mc-hardware" data-a="mCat" data-v="Building"><span>🪚</span><b>Building Supplies</b><small>Timber, cement and construction goods</small></button>'
+    + '<button class="mc-category mc-fashion" data-a="mCat" data-v="Crafts"><span>🧵</span><b>Drapery & Textiles</b><small>Fabric, curtains and sewing materials</small></button>'
+    + '<button class="mc-category mc-fashion" data-a="mCat" data-v="Crafts"><span>👕</span><b>Fashion & Clothing</b><small>Clothing, footwear and accessories</small></button>'
+    + '<button class="mc-category mc-electronics" data-a="mCat" data-v="Electronics"><span>📱</span><b>Electronics</b><small>Phones, computers and devices</small></button>'
+    + '<button class="mc-category mc-electronics" data-a="mCat" data-v="Electronics"><span>🔌</span><b>Electrical Supplies</b><small>Wiring, lighting and electrical goods</small></button>'
+    + '<button class="mc-category mc-transport" data-a="mCat" data-v="Vehicles"><span>🚗</span><b>Automotive & Spare Parts</b><small>Vehicle parts, tyres and accessories</small></button>'
+    + '<button class="mc-category mc-food" data-a="mCat" data-v="Food"><span>🌱</span><b>Agriculture & Farming</b><small>Seeds, tools and farm produce</small></button>'
+    + '<button class="mc-category mc-food" data-a="mCat" data-v="Food"><span>🍲</span><b>Food & Hospitality</b><small>Prepared food and catering</small></button>'
+    + '<button class="mc-category mc-grocery" data-a="mCat" data-v="Other"><span>🩺</span><b>Health & Medical</b><small>Health supplies and care services</small></button>'
+    + '<button class="mc-category mc-grocery" data-a="mCat" data-v="Business"><span>💼</span><b>Professional Services</b><small>Business and specialist services</small></button>'
+    + '<button class="mc-category mc-transport" data-a="mCat" data-v="Other"><span>🏨</span><b>Tourism & Accommodation</b><small>Lodges, tours and travel services</small></button>'
     + '</div></section>'
     + '<section class="mc-sell-banner"><div><small>GROW YOUR BUSINESS</small><h2>Open your own<br><em>Wantok Shop</em></h2><p>Create a business page, add products and receive enquiries from customers.</p><button class="mc-dark-btn" data-a="sell">Start selling <span>→</span></button></div><div class="mc-sell-steps"><b>01 <span>Sign in with your WANTOK account</span></b><b>02 <span>Create your business listing</span></b><b>03 <span>Add products and prices</span></b><b>04 <span>Connect with customers</span></b><button data-a="regBiz">Register a business →</button></div></section>'
     + '<section class="mc-section mc-seller-section"><div class="mc-section-heading"><div><small>BUILT FOR PNG</small><h2>Who sells here?</h2></div></div><div class="mc-seller-grid"><div><span>🌱</span><b>Farmers & fishers</b><small>Sell harvest and catch direct.</small></div><div><span>🏪</span><b>Shops & wholesalers</b><small>Reach more local buyers.</small></div><div><span>🧺</span><b>Makers & artists</b><small>Showcase bilums and crafts.</small></div></div></section>'
