@@ -37,3 +37,5 @@ jobs:
           if (process.exitCode) process.exit(process.exitCode);
           console.log('All inline and local JavaScript parsed successfully.');
           NODE
+
+# Validation workflow updated to rerun the parser check.
