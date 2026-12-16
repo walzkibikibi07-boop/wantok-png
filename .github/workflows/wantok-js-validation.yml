@@ -1,0 +1,39 @@
+name: WANTOK PNG JavaScript validation
+
+on:
+  pull_request:
+    paths:
+      - 'index.html'
+      - '*.js'
+      - '.github/workflows/wantok-js-validation.yml'
+  workflow_dispatch:
+
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Validate inline scripts and app JavaScript
+        run: |
+          node <<'NODE'
+          const fs = require('fs');
+          const html = fs.readFileSync('index.html', 'utf8');
+          const inline = [...html.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi)]
+            .filter(m => !/\\bsrc\\s*=/.test(m[1]) && !/application\\/ld\\+json/i.test(m[1]));
+          if (!inline.length) throw new Error('No inline JavaScript found');
+          inline.forEach((m, i) => {
+            try { new Function(m[2]); }
+            catch (e) { console.error('Inline script ' + (i + 1) + ': ' + e.message); process.exitCode = 1; }
+          });
+          for (const file of ['wantok-gov-national.js','wantok-nav.js','wantok-location.js','wantok-ai.js','wantok-startup.js']) {
+            if (fs.existsSync(file)) {
+              try { new Function(fs.readFileSync(file, 'utf8')); }
+              catch (e) { console.error(file + ': ' + e.message); process.exitCode = 1; }
+            }
+          }
+          if (process.exitCode) process.exit(process.exitCode);
+          console.log('Inline scripts and app JavaScript parsed successfully.');
+          NODE
