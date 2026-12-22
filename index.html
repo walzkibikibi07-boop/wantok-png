@@ -3141,7 +3141,37 @@ function refreshPost(id) { var p = by(S.posts, id), el = document.querySelector(
 var A = {
 destProvince: function(el){
  var name=el.dataset.name||'PNG destination';
- openModal('<div class="modal-head"><b>'+esc(name)+'</b><button type="button" data-a="closeModal">✕</button></div><div class="pad"><p><b>'+esc(el.dataset.tag||'Explore PNG')+'</b></p><p>'+esc(el.dataset.desc||'Discover this destination in Papua New Guinea.')+'</p><p class="note">Location: '+esc(el.dataset.where||'Papua New Guinea')+'</p><div class="gnote">Choose one of the activity buttons on the province card to open its details. Confirm local access, transport, weather, safety and community permission before travelling.</div><button class="btn" type="button" data-a="destPlan">Plan a trip here</button></div>');
+ var tourismLinks={
+  'Central Province':'https://papuanewguinea.travel/central-province/',
+  'Gulf Province':'https://papuanewguinea.travel/gulf-province/',
+  'Milne Bay Province':'https://papuanewguinea.travel/milne-bay-province/',
+  'Milne Bay':'https://papuanewguinea.travel/milne-bay-province/',
+  'Oro Province':'https://papuanewguinea.travel/northern-oro-province/',
+  'Northern (ORO) Province':'https://papuanewguinea.travel/northern-oro-province/',
+  'Southern Highlands Province':'https://papuanewguinea.travel/southern-highlands-province/',
+  'Hela Province':'https://papuanewguinea.travel/hela-province/',
+  'Enga Province':'https://papuanewguinea.travel/enga-province/',
+  'Western Highlands Province':'https://westernhighlandstravel.com/',
+  'Western Highlands':'https://westernhighlandstravel.com/',
+  'Jiwaka Province':'https://papuanewguinea.travel/jiwaka-province/',
+  'Simbu (Chimbu) Province':'https://papuanewguinea.travel/simbu-province/',
+  'Eastern Highlands Province':'https://papuanewguinea.travel/eastern-highlands-province/',
+  'Morobe Province':'https://papuanewguinea.travel/morobe-province/',
+  'Madang Province':'https://papuanewguinea.travel/madang-province/',
+  'East Sepik Province':'https://papuanewguinea.travel/east-sepik-province/',
+  'West Sepik (Sandaun) Province':'https://papuanewguinea.travel/west-sepik-province/',
+  'West New Britain Province':'https://papuanewguinea.travel/west-new-britain-province/',
+  'East New Britain Province':'https://enbtourism.gov.pg/what-to-do/',
+  'New Ireland Province':'https://papuanewguinea.travel/new-ireland-province/',
+  'Manus Province':'https://papuanewguinea.travel/manus-province/',
+  'Western Province':'https://papuanewguinea.travel/western-province/',
+  'National Capital District':'https://www.amazingportmoresby.com/',
+  'Port Moresby':'https://www.amazingportmoresby.com/',
+  'Autonomous Region of Bougainville':'https://papuanewguinea.travel/autonomous-region-of-bougainville/'
+ };
+ var link=tourismLinks[name]||'https://papuanewguinea.travel/where-to-go/';
+ var linkLabel=(name==='Western Highlands Province'||name==='Western Highlands')?'Visit Western Highlands Tourism Website':(name==='East New Britain Province'?'Visit East New Britain Tourism Website':(name==='National Capital District'||name==='Port Moresby'?'Visit Official Port Moresby Tourism Guide':'Visit Official '+name+' Tourism Page'));
+ openModal('<div class="modal-head"><b>'+esc(name)+'</b><button type="button" data-a="closeModal">✕</button></div><div class="pad"><p><b>'+esc(el.dataset.tag||'Explore PNG')+'</b></p><p>'+esc(el.dataset.desc||'Discover this destination in Papua New Guinea.')+'</p><p class="note">Location: '+esc(el.dataset.where||'Papua New Guinea')+'</p><div class="gnote">Open the published tourism website for further destination information, attractions and visitor guidance. External websites are managed by their respective publishers; check their latest updates before travelling.</div><a class="btn" href="'+link+'" target="_blank" rel="noopener noreferrer" style="display:block;text-align:center;text-decoration:none;margin:12px 0">🌐 '+esc(linkLabel)+' ↗</a><a class="btn alt" href="https://papuanewguinea.travel/where-to-go/" target="_blank" rel="noopener noreferrer" style="display:block;text-align:center;text-decoration:none;margin:10px 0">Open National PNG Tourism Directory ↗</a><button class="btn" type="button" data-a="destPlan">Plan a trip here</button></div>');
 },
 destActivity: function(el){
  var province=el.dataset.province||'Papua New Guinea',activity=el.dataset.activity||'Tourism activity';
