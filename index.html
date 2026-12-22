@@ -2091,9 +2091,24 @@ function deptRecordsHtml(key) {
   }).join('');
 }
 function businessDeptModal(key) {
-  if (key==='business_connect') { sheet('Business Connect','<p>Browse the national business directory below, register your business or add products.</p><button class="btn" data-a="close">Back to Business Departments</button>'); return; }
-  if (key==='market') { sheet('Market & Trading','<p>Browse current business products and trading listings in the sections below.</p><button class="btn" data-a="close">Back to departments</button>'); return; }
-  if (key==='management') { if(!S.user){A.signin();return;} sheet('Business Management','<p>Manage your business profile, products and customer enquiries using the existing tools.</p><div class="row2"><button class="btn" data-a="regBiz">Register a Business</button><button class="btn alt" data-a="addProduct">Add a Product</button></div>'); return; }
+  if (key==='business_connect' || key==='logistics') {
+    ui.bq = '';
+    tab('business');
+    var directory = document.getElementById('business-list');
+    if (directory) directory.scrollIntoView({behavior:'smooth',block:'start'});
+    toast(key==='logistics' ? 'PNG business and service directory opened.' : 'National business directory opened.');
+    return;
+  }
+  if (key==='market') {
+    tab('market');
+    toast('WANTOK Market opened.');
+    return;
+  }
+  if (key==='management') {
+    if(!S.user){A.signin();return;}
+    sheet('Business Management','<p>Open your business tools. Register your business, add products with Kina prices, or review customer enquiries.</p><div class="row2"><button class="btn" data-a="regBiz">Register a Business</button><button class="btn alt" data-a="addProduct">Add a Product</button></div><button class="btn alt" style="margin-top:10px;width:100%" data-a="businessDeptJump" data-v="business-inbox">Open Business Enquiry Inbox</button>');
+    return;
+  }
   var title=deptLabel(key);
   var form='<form data-form="businessDeptRecord"><input type="hidden" name="department" value="'+esc(key)+'"><div class="field"><label class="l">Title</label><input name="title" required maxlength="180" placeholder="Opportunity or service title"></div><div class="field"><label class="l">Description</label><textarea name="description" required maxlength="5000" rows="4" placeholder="Provide clear details"></textarea></div><div class="field"><label class="l">Organisation / business</label><input name="organisation" maxlength="180"></div><div class="field"><label class="l">Province</label><input name="province" maxlength="100" placeholder="e.g. Oro"></div><div class="field"><label class="l">District / Town</label><input name="district" maxlength="100" placeholder="District"><input name="town" maxlength="100" placeholder="Town"></div><div class="field"><label class="l">Contact phone or email</label><input name="contact_phone" maxlength="120"></div><div class="field"><label class="l">Official website / details link</label><input name="external_url" type="url" maxlength="500" placeholder="https://..."></div><div class="field"><label class="l">Funding amount in Kina (optional)</label><input name="amount_kina" type="number" min="0" step="0.01"></div><div class="field"><label class="l">Closing date (optional)</label><input name="deadline" type="date"></div><p class="note">Listings are submitted for review before public display. Do not post confidential information.</p><button class="btn">Submit for review</button></form>';
   sheet(title,'<div class="pad"><p>Live listings are loaded from the WANTOK PNG Supabase database.</p>'+deptRecordsHtml(key)+'<div class="divider"></div><h3>Submit a listing</h3>'+(!S.user?'<p>Sign in to submit a listing.</p><button class="btn" data-a="signin">Sign in</button>':form)+'</div>');
@@ -2374,9 +2389,9 @@ SCREENS.business = function () {
     + '<button type="button" class="business-dept-card" data-a="businessDeptOpen" data-v="sme"><div class="dept-icon">🌱</div><h3>SME Development</h3><p>Business knowledge, training information and growth resources.</p><span class="dept-tag">Explore SME support ›</span></button>'
     + '</div>'
     + '<div class="pad"><div class="gnote">Connect with local businesses, discover PNG products and grow your customer network. Business listings are reviewed before public display.</div><div class="sbox">'+IC.search+'<input data-live="business" placeholder="Search business, product, town or province" value="'+esc(ui.bq)+'"></div><div class="row2"><button class="btn" data-a="regBiz">Register a Business</button><button class="btn alt" data-a="addProduct">Add a Product</button></div></div>'
-    + '<div class="sec"><h2>🏪 PNG Business Directory</h2></div><div id="business-list">'+businessItems()+'</div>'
+    + '<div class="sec" id="business-directory"><h2>🏪 PNG Business Directory</h2></div><div id="business-list">'+businessItems()+'</div>'
     + '<div class="sec"><h2>🛍️ Products & Prices in Kina</h2></div><div class="pad" id="product-list">'+productItems()+'</div>'
-    + '<div class="sec"><h2>📥 Business Enquiry Inbox</h2></div><div class="pad">'+businessEnquiryItems()+'</div>'
+    + '<div class="sec" id="business-inbox"><h2>📥 Business Enquiry Inbox</h2></div><div class="pad">'+businessEnquiryItems()+'</div>'
     + '<div class="sec"><h2>🧾 My Enquiries</h2></div><div class="pad">'+myBusinessEnquiryItems()+'</div>'
     + '<div class="pad"><p class="note">WANTOK PNG does not issue IPA certificates. Businesses can check or complete official registration through the <a href="https://www.ipa.gov.pg/Pages/corp/PG_index.aspx" target="_blank" rel="noopener">PNG Investment Promotion Authority</a>. Online payments are not active yet.</p></div>';
 };
@@ -3304,6 +3319,12 @@ joinCircle: async function (el) {
 circleChat: function (el) { go('cchat', { id: el.dataset.id }); },
 editProfile: function () { profileModal(false); },
 businessDeptOpen: function(el){ businessDeptModal(el.dataset.v); },
+  businessDeptJump: function(el){
+    closeModal();
+    tab('business');
+    var target=document.getElementById(el.dataset.v);
+    if(target) target.scrollIntoView({behavior:'smooth',block:'start'});
+  },
   regBiz: function () { bizModal(); },
   addProduct: function (el) { productModal(el && el.dataset ? el.dataset.id : null); },
   businessEnquiry: function (el) { businessEnquiryModal(el.dataset.id, el.dataset.product || null); },
