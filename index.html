@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0d1b2e">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icons/wantok-icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icons/wantok-icon.svg">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="color-scheme" content="light">
 <title>WANTOK PNG | One Nation, One Digital Connection</title>
 <meta name="description" content="WANTOK PNG connects Papua New Guinea's people, businesses, communities and government services through one digital hub. Connect, share, discover opportunities and build PNG's digital future.">
@@ -3774,5 +3780,15 @@ document.addEventListener('input', function (e) {
 <script src="wantok-location.js"></script>
 <script src="wantok-ai.js?v=nvidia-ai-connect-1"></script>
 <script src="wantok-startup.js?v=welcome-auth-1"></script>
+<script>
+// WANTOK_PNG_PWA_SW: register the installable app's service worker.
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(function (err) {
+      console.warn('WANTOK PNG offline support could not be enabled:', err);
+    });
+  });
+}
+</script>
 </body>
 </html>
